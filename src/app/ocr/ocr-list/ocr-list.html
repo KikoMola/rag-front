@@ -6,6 +6,21 @@
                 Subiendo...
             </span>
         }
+        <button
+            pageActions
+            type="button"
+            (click)="visionMode.set(!visionMode())"
+            [attr.aria-pressed]="visionMode()"
+            title="Usa el modelo con visión (Gemma 4) en vez de Docling. Mejor para fotos o letra a mano."
+            class="flex items-center gap-2 h-9 px-3 rounded-lg text-sm font-medium transition-colors cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface-tint"
+            [class.bg-primary]="visionMode()"
+            [class.text-on-primary]="visionMode()"
+            [class.bg-surface-container-lowest]="!visionMode()"
+            [class.text-on-surface-variant]="!visionMode()"
+        >
+            <svg [lucideIcon]="LucideEye" [size]="16"></svg>
+            Modo visión
+        </button>
         <button pageActions appButton (click)="triggerUpload()" [disabled]="uploading()">
             <svg [lucideIcon]="LucideScanText" [size]="16"></svg>
             Escanear documento
@@ -32,7 +47,7 @@
             <div>
                 <h2 class="text-lg font-bold text-on-surface font-headline mb-1">Sin documentos OCR</h2>
                 <p class="text-on-surface-variant text-sm max-w-xs">
-                    Sube una imagen o un PDF para extraer su texto con el modelo deepseek-ocr.
+                    Sube una imagen o un PDF para extraer su texto con Docling, o activa el modo visión para fotos y letra a mano.
                 </p>
             </div>
             <button appButton (click)="triggerUpload()">

@@ -54,6 +54,14 @@ describe('OcrService', () => {
         expect(result).toEqual(mockList[0]);
     });
 
+    it('should send the OCR engine when provided', () => {
+        const file = new File(['content'], 'photo.jpg', { type: 'image/jpeg' });
+        service.uploadDocument(file, 'vision').subscribe();
+        const req = httpTesting.expectOne(`${API_BASE}/documents?engine=vision`);
+        expect(req.request.params.get('engine')).toBe('vision');
+        req.flush(mockList[0]);
+    });
+
     it('should delete a document', () => {
         let completed = false;
         service.deleteDocument(1).subscribe({ complete: () => (completed = true) });

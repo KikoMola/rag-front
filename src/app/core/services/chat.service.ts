@@ -12,6 +12,12 @@ import type {
 
 const API_BASE = 'http://localhost:8000/api';
 
+/**
+ * Perfil de respuesta del chat. El backend decide el modelo:
+ * `fast` y `reasoning` usan el modelo general (sin / con razonamiento) y `coding` el de programación.
+ */
+export type ChatProfile = 'fast' | 'reasoning' | 'coding';
+
 @Injectable({ providedIn: 'root' })
 export class ChatService {
     private readonly http = inject(HttpClient);
@@ -56,7 +62,7 @@ export class ChatService {
         });
     }
 
-    sendMessage(conversationId: number, content: string, model?: string): Observable<ChatStreamEvent> {
+    sendMessage(conversationId: number, content: string, profile?: ChatProfile): Observable<ChatStreamEvent> {
         return new Observable<ChatStreamEvent>((subscriber) => {
             const abortController = new AbortController();
 
@@ -64,7 +70,7 @@ export class ChatService {
                 fetch(`${API_BASE}/chat/conversations/${conversationId}/messages`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ content, ...(model ? { model } : {}) }),
+                    body: JSON.stringify({ content, ...(profile ? { profile } : {}) }),
                     signal: abortController.signal,
                 })
                     .then((response) => {
