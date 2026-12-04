@@ -233,20 +233,20 @@ describe('ChatService', () => {
             expect(events).toContainEqual({ type: 'thinking', token: 'let me think' });
         });
 
-        it('includes model in fetch body when provided', async () => {
+        it('includes profile in fetch body when provided', async () => {
             fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
                 makeSseResponse(['event: done', 'data: {"message_id": 1}']),
             );
 
             await new Promise<void>((resolve) => {
-                service.sendMessage(1, 'hi', 'gemma3:27b').subscribe({ complete: resolve });
+                service.sendMessage(1, 'hi', 'fast').subscribe({ complete: resolve });
             });
 
             const body = JSON.parse((fetchSpy.mock.calls[0][1] as RequestInit).body as string);
-            expect(body.model).toBe('gemma3:27b');
+            expect(body.profile).toBe('fast');
         });
 
-        it('omits model from fetch body when not provided', async () => {
+        it('omits profile from fetch body when not provided', async () => {
             fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
                 makeSseResponse(['event: done', 'data: {"message_id": 1}']),
             );
@@ -256,7 +256,7 @@ describe('ChatService', () => {
             });
 
             const body = JSON.parse((fetchSpy.mock.calls[0][1] as RequestInit).body as string);
-            expect(body).not.toHaveProperty('model');
+            expect(body).not.toHaveProperty('profile');
         });
 
         it('emits error event from SSE stream', async () => {

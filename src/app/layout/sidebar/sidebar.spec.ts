@@ -20,7 +20,7 @@ describe('Sidebar', () => {
 
     afterEach(() => httpTesting.verify());
 
-    function create(models: string[] | 'error' = ['gemma4:26b', 'qwen3.6:27b']) {
+    function create(models: string[] | 'error' = ['google/gemma-4-26b-a4b', 'inkling-2-mini']) {
         const fixture = TestBed.createComponent(Sidebar);
         fixture.detectChanges();
         const req = httpTesting.expectOne(DASHBOARD_URL);
@@ -52,14 +52,14 @@ describe('Sidebar', () => {
         expect(fixture.nativeElement.textContent).toContain('RAG Chat');
     });
 
-    it('should show how many models Ollama reports', () => {
+    it('should show how many models LM Studio reports', () => {
         const fixture = create();
-        expect(fixture.nativeElement.textContent).toContain('Ollama · 2 modelos');
+        expect(fixture.nativeElement.textContent).toContain('LM Studio · 2 modelos');
     });
 
     it('should warn when the backend sees no models', () => {
         const fixture = create([]);
-        expect(fixture.nativeElement.textContent).toContain('Ollama no responde');
+        expect(fixture.nativeElement.textContent).toContain('LM Studio no responde');
     });
 
     it('should show the backend as offline and allow retrying', () => {
@@ -69,12 +69,12 @@ describe('Sidebar', () => {
 
         el.querySelector<HTMLButtonElement>('[aria-label="Volver a comprobar"]')!.click();
         httpTesting.expectOne(DASHBOARD_URL).flush({
-            stats: { total_documents: 0, total_collections: 0, models: ['gemma4:26b'] },
+            stats: { total_documents: 0, total_collections: 0, models: ['google/gemma-4-26b-a4b'] },
             recent_documents: [],
             recent_collections: [],
         });
         fixture.detectChanges();
-        expect(el.textContent).toContain('Ollama · 1 modelo');
+        expect(el.textContent).toContain('LM Studio · 1 modelo');
     });
 
     it('should toggle the theme with the switch', () => {

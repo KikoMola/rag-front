@@ -227,7 +227,7 @@ describe('Chat', () => {
 
     describe('selectModel', () => {
         it('updates the selectedModel signal', () => {
-            const thinkingModel = component['models'].find((m) => m.id === 'thinking')!;
+            const thinkingModel = component['models'].find((m) => m.id === 'reasoning')!;
             expect(thinkingModel.label).toBe('Razonamiento');
             component.selectModel(thinkingModel);
             expect(component.selectedModel()).toEqual(thinkingModel);
@@ -326,12 +326,12 @@ describe('Chat', () => {
             expect(mockChatService.createConversation).not.toHaveBeenCalled();
         });
 
-        it('calls chatService.sendMessage with the question and selected model', () => {
+        it('calls chatService.sendMessage with the question and selected profile', () => {
             component.conversationId.set(5);
             component.selectedModel.set(component['models'][2]);
             component.inputValue.set('hello');
             component.sendMessage();
-            expect(mockChatService.sendMessage).toHaveBeenCalledWith(5, 'hello', 'qwen3.6:27b');
+            expect(mockChatService.sendMessage).toHaveBeenCalledWith(5, 'hello', 'coding');
         });
 
         it('adds a user message and a streaming assistant message', () => {

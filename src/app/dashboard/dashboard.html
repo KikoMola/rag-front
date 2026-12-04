@@ -213,7 +213,7 @@
                 ngpPopover
                 class="w-72 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xl p-4"
             >
-                <p class="text-sm font-semibold text-on-surface mb-2">Modelos en Ollama</p>
+                <p class="text-sm font-semibold text-on-surface mb-2">Modelos en LM Studio</p>
                 @if (d.stats.models.length) {
                     <ul class="flex flex-col gap-1">
                         @for (model of d.stats.models; track model) {
@@ -224,7 +224,7 @@
                         }
                     </ul>
                 } @else {
-                    <p class="text-sm text-on-surface-variant">Ollama no responde o no tiene modelos descargados.</p>
+                    <p class="text-sm text-on-surface-variant">LM Studio no responde o no tiene modelos descargados.</p>
                 }
             </div>
         </ng-template>

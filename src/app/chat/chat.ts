@@ -37,7 +37,7 @@ import { NgpMenu, NgpMenuItem, NgpMenuTrigger } from 'ng-primitives/menu';
 import { NgpTooltipTrigger } from 'ng-primitives/tooltip';
 import { catchError, debounceTime, distinctUntilChanged, EMPTY, map, of, switchMap, tap } from 'rxjs';
 import type { Subscription } from 'rxjs';
-import { ChatService } from '../core/services/chat.service';
+import { ChatService, type ChatProfile } from '../core/services/chat.service';
 import { AssistantMessage } from '../shared/chat/assistant-message';
 import { ChatComposer } from '../shared/chat/chat-composer';
 import { ThinkingTimer } from '../shared/chat/thinking-timer';
@@ -57,23 +57,16 @@ interface ChatMessage {
 }
 
 interface ModelOption {
-    id: string;
+    id: ChatProfile;
     label: string;
     icon: LucideIconInput;
-    model: string;
     hint: string;
 }
 
 const MODELS: ModelOption[] = [
-    { id: 'fast', label: 'Rápido', icon: LucideZap, model: 'gemma3:27b', hint: 'Respuestas directas' },
-    {
-        id: 'thinking',
-        label: 'Razonamiento',
-        icon: LucideBrain,
-        model: 'gemma4:26b',
-        hint: 'Piensa antes de responder',
-    },
-    { id: 'coding', label: 'Código', icon: LucideCode, model: 'qwen3.6:27b', hint: 'Especializado en programación' },
+    { id: 'fast', label: 'Rápido', icon: LucideZap, hint: 'Respuestas directas' },
+    { id: 'reasoning', label: 'Razonamiento', icon: LucideBrain, hint: 'Piensa antes de responder' },
+    { id: 'coding', label: 'Código', icon: LucideCode, hint: 'Especializado en programación' },
 ];
 
 interface HistoryEntry {
@@ -360,7 +353,7 @@ export class Chat implements OnInit, OnDestroy {
         let thinkingContent = '';
         const timer = new ThinkingTimer();
         let justCreated = false;
-        const model = this.selectedModel().model;
+        const profile = this.selectedModel().id;
 
         const conversationId$ = this.conversationId()
             ? of(this.conversationId()!)
@@ -373,7 +366,7 @@ export class Chat implements OnInit, OnDestroy {
               );
 
         this.streamSub = conversationId$
-            .pipe(switchMap((id) => this.chatService.sendMessage(id, question, model)))
+            .pipe(switchMap((id) => this.chatService.sendMessage(id, question, profile)))
             .subscribe({
                 next: (event) => {
                     if (event.type === 'thinking') {

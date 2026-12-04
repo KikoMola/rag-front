@@ -279,7 +279,7 @@
             @for (m of models; track m.id) {
                 <button
                     (click)="selectModel(m)"
-                    [attr.title]="m.hint + ' · ' + m.model"
+                    [attr.title]="m.hint"
                     class="flex items-center gap-2 h-8 px-3 rounded-lg text-sm font-medium transition-colors cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface-tint"
                     [class.bg-primary]="selectedModel().id === m.id"
                     [class.text-on-primary]="selectedModel().id === m.id"

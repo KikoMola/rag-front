@@ -15,6 +15,7 @@ import { switchMap, catchError, of, EMPTY, filter, interval } from 'rxjs';
 import {
     LucideDynamicIcon,
     LucideScanText,
+    LucideEye,
     LucideUpload,
     LucideTrash2,
     LucideLoader,
@@ -68,6 +69,7 @@ const ACCEPTED_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '
 })
 export class OcrList implements OnInit {
     protected readonly LucideScanText = LucideScanText;
+    protected readonly LucideEye = LucideEye;
     protected readonly LucideUpload = LucideUpload;
     protected readonly LucideTrash2 = LucideTrash2;
     protected readonly LucideLoader = LucideLoader;
@@ -91,6 +93,8 @@ export class OcrList implements OnInit {
     documents = signal<OcrDocumentListItem[]>([]);
     loading = signal(true);
     uploading = signal(false);
+    /** OCR con el modelo con visión (Gemma 4) en lugar de Docling: mejor para fotos o letra a mano. */
+    visionMode = signal(false);
     deletingId = signal<number | null>(null);
     pendingDeleteId = signal<number | null>(null);
     error = signal<string | null>(null);
@@ -165,8 +169,10 @@ export class OcrList implements OnInit {
     uploadFile(file: File): void {
         this.uploading.set(true);
         this.error.set(null);
-        this.ocrService
-            .uploadDocument(file)
+        const upload$ = this.visionMode()
+            ? this.ocrService.uploadDocument(file, 'vision')
+            : this.ocrService.uploadDocument(file);
+        upload$
             .pipe(
                 catchError(() => {
                     this.error.set('Error al subir el documento.');
