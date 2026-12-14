@@ -36,13 +36,13 @@ describe('Sidebar', () => {
     it('should have nav items in order', () => {
         const fixture = create();
         const items = fixture.componentInstance['navItems']();
-        expect(items.map((i) => i.label)).toEqual(['Inicio', 'Chat', 'Colecciones', 'OCR', 'Audio']);
+        expect(items.map((i) => i.label)).toEqual(['Inicio', 'Chat', 'Colecciones', 'OCR', 'Audio', 'Transcripción']);
     });
 
     it('should render the navigation links grouped by task', () => {
         const fixture = create();
         const el: HTMLElement = fixture.nativeElement;
-        expect(el.querySelectorAll('nav a')).toHaveLength(5);
+        expect(el.querySelectorAll('nav a')).toHaveLength(6);
         expect(el.textContent).toContain('Trabajar');
         expect(el.textContent).toContain('Herramientas');
     });
