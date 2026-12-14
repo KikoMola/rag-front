@@ -11,6 +11,7 @@ import {
     LucideMoon,
     LucideRefreshCw,
     LucideScanText,
+    LucideVideo,
 } from '@lucide/angular';
 import { NgpSwitch, NgpSwitchThumb } from 'ng-primitives/switch';
 import { NgpTooltipTrigger } from 'ng-primitives/tooltip';
@@ -53,6 +54,7 @@ export class Sidebar implements OnInit {
         { label: 'Colecciones', icon: LucideFolderOpen, route: '/collections', group: 'work' },
         { label: 'OCR', icon: LucideScanText, route: '/ocr', group: 'tools' },
         { label: 'Audio', icon: LucideHeadphones, route: '/tts', group: 'tools' },
+        { label: 'Transcripción', icon: LucideVideo, route: '/transcription', group: 'tools' },
     ]);
 
     protected readonly groups = computed(() =>

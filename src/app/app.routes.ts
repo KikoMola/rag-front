@@ -40,6 +40,10 @@ export const routes: Routes = [
                 path: 'tts',
                 loadComponent: () => import('./tts/tts').then((m) => m.Tts),
             },
+            {
+                path: 'transcription',
+                loadComponent: () => import('./transcription/transcription').then((m) => m.TranscriptionPage),
+            },
         ],
     },
 ];
