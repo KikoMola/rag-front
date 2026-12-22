@@ -14,6 +14,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import {
+    LucideArrowDown,
     LucideBrain,
     LucideCheck,
     LucideCode,
@@ -27,7 +28,6 @@ import {
     LucideLoader,
     LucideMessageSquarePlus,
     LucideSearch,
-    LucideSparkles,
     LucideTrash2,
     LucideZap,
 } from '@lucide/angular';
@@ -140,6 +140,7 @@ export function groupHistory(conversations: ConversationListItem[], now = new Da
     host: { class: 'flex h-full overflow-hidden' },
 })
 export class Chat implements OnInit, OnDestroy {
+    protected readonly LucideArrowDown = LucideArrowDown;
     protected readonly LucideCheck = LucideCheck;
     protected readonly LucideCopy = LucideCopy;
     protected readonly LucideDownload = LucideDownload;
@@ -150,7 +151,6 @@ export class Chat implements OnInit, OnDestroy {
     protected readonly LucideLoader = LucideLoader;
     protected readonly LucideMessageSquarePlus = LucideMessageSquarePlus;
     protected readonly LucideSearch = LucideSearch;
-    protected readonly LucideSparkles = LucideSparkles;
     protected readonly LucideTrash2 = LucideTrash2;
     protected readonly models = MODELS;
 
@@ -384,7 +384,7 @@ export class Chat implements OnInit, OnDestroy {
                             this.chatService.getConversation(convId).subscribe({
                                 next: (detail) => {
                                     this.messages.update((msgs) =>
-                                        msgs.map((m, i) => ({ ...m, messageId: detail.messages[i]?.id }))
+                                        msgs.map((m, i) => ({ ...m, messageId: detail.messages[i]?.id })),
                                     );
                                 },
                             });
@@ -477,7 +477,7 @@ export class Chat implements OnInit, OnDestroy {
                                 content: m.content,
                                 timestamp: new Date(m.created_at),
                                 messageId: m.id,
-                            }))
+                            })),
                         );
                         this.expandedThinking.set(new Set());
                         this.toast.success('Bifurcación creada a partir de ese mensaje.');
@@ -533,4 +533,3 @@ export class Chat implements OnInit, OnDestroy {
         if (el) el.scrollTop = el.scrollHeight;
     }
 }
-

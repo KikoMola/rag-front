@@ -9,17 +9,20 @@
     overflow-wrap: anywhere;
 }
 
-.prose-sm {
-    font-size: 0.875rem;
+/* Texto que viene de un documento (OCR), no del modelo ni de la interfaz */
+.prose-document {
+    font-family: var(--font-document);
+    font-size: 1.0625rem;
+    line-height: 1.75;
 }
 
 .prose h1,
 .prose h2,
 .prose h3,
 .prose h4 {
-    font-family: var(--font-headline);
     font-weight: 700;
-    margin-top: 1.25em;
+    letter-spacing: -0.01em;
+    margin-top: 1.5em;
     margin-bottom: 0.5em;
     line-height: 1.3;
     color: var(--color-on-surface);
@@ -75,6 +78,11 @@
     list-style-type: decimal;
 }
 
+/* El navegador pone cifras tabulares al marcador y separa el punto del número */
+.prose li::marker {
+    font-variant-numeric: normal;
+}
+
 .prose li {
     margin-top: 0.25em;
     margin-bottom: 0.25em;
@@ -90,37 +98,87 @@
     font-size: 0.85em;
     padding: 0.15em 0.4em;
     border-radius: 4px;
-    background: var(--color-surface-container-high);
-    font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+    background: var(--color-surface-container);
+    font-family: var(--font-mono);
 }
 
 .prose pre {
     margin-top: 0.75em;
     margin-bottom: 0.75em;
-    border-radius: 0.75rem;
+    border: 1px solid var(--color-outline-variant);
+    border-radius: 0.5rem;
     overflow: hidden;
 }
 
 .prose pre code {
     display: block;
     padding: 1em 1.25em;
-    border-radius: 0.75rem;
-    font-size: 0.8125em;
+    border-radius: 0;
+    font-size: 0.8125rem;
     line-height: 1.6;
     overflow-x: auto;
 }
 
-.prose pre code:not(.hljs) {
-    background: var(--color-surface-container);
+.prose pre code {
+    background: var(--color-surface-container-low);
+}
+
+/* Colores del código: salen de los tokens del tema, no de una hoja de highlight.js */
+.hljs-keyword,
+.hljs-built_in,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-tag,
+.hljs-name {
+    color: var(--code-keyword);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-symbol {
+    color: var(--code-string);
+}
+
+.hljs-number,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-attr,
+.hljs-attribute {
+    color: var(--code-number);
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-type,
+.hljs-meta {
+    color: var(--code-title);
+}
+
+.hljs-comment,
+.hljs-quote {
+    color: var(--code-comment);
+    font-style: italic;
+}
+
+.hljs-deletion {
+    color: var(--color-error);
+}
+
+.hljs-emphasis {
+    font-style: italic;
+}
+
+.hljs-strong {
+    font-weight: 700;
 }
 
 .prose blockquote {
     margin-top: 0.75em;
     margin-bottom: 0.75em;
     padding-left: 1em;
-    border-left: 3px solid var(--color-primary-container);
+    border-left: 2px solid var(--color-outline);
     color: var(--color-on-surface-variant);
-    font-style: italic;
 }
 
 .prose hr {
@@ -137,7 +195,7 @@
 }
 
 .prose a:hover {
-    opacity: 0.8;
+    color: var(--color-primary-hover);
 }
 
 .prose table {
@@ -158,7 +216,8 @@
 }
 
 .prose th {
-    font-weight: 700;
+    font-weight: 600;
+    border-bottom-color: var(--color-outline);
     color: var(--color-on-surface);
 }
 

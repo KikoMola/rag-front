@@ -45,6 +45,8 @@ import { AudioPlayerService } from '../core/services/audio-player.service';
 import { TtsService } from '../core/services/tts.service';
 import type { TtsAudioListItem, TtsVoice } from '../core/models/tts-audio.model';
 import { AppButton } from '../shared/ui/button';
+import { Cassette } from '../shared/ui/cassette';
+import { EmptyState } from '../shared/ui/empty-state';
 import { PageHeader } from '../shared/ui/page-header';
 import { AppSelect } from '../shared/ui/select';
 import type { SelectOption } from '../shared/ui/select';
@@ -72,6 +74,7 @@ interface ProgressSample {
 @Component({
     selector: 'app-tts',
     imports: [
+        Cassette,
         ReactiveFormsModule,
         AppSelect,
         LucideDynamicIcon,
@@ -84,6 +87,7 @@ interface ProgressSample {
         NgpMenuItem,
         NgpMenuTrigger,
         AppButton,
+        EmptyState,
         PageHeader,
     ],
     templateUrl: './tts.html',
@@ -160,7 +164,9 @@ export class Tts implements OnInit {
     hasActiveJobs = computed(() => this.audios().some((a) => a.status === 'pending' || a.status === 'processing'));
     pendingDeleteTitle = computed(() => this.audios().find((a) => a.id === this.pendingDeleteId())?.title ?? '');
     totalMinutes = computed(() =>
-        Math.round(this.audios().reduce((sum, a) => sum + (a.status === 'done' ? (a.duration_seconds ?? 0) : 0), 0) / 60),
+        Math.round(
+            this.audios().reduce((sum, a) => sum + (a.status === 'done' ? (a.duration_seconds ?? 0) : 0), 0) / 60,
+        ),
     );
 
     createForm = this.fb.nonNullable.group({
@@ -216,6 +222,12 @@ export class Tts implements OnInit {
 
     isPlaying(audio: TtsAudioListItem): boolean {
         return this.player.isCurrent(audio.id) && this.player.playing();
+    }
+
+    /** Cinta que ya ha pasado a la segunda bobina: lo generado o, si está listo, lo escuchado. */
+    tapeProgress(audio: TtsAudioListItem): number {
+        if (audio.status === 'processing') return audio.progress;
+        return this.player.isCurrent(audio.id) ? this.player.progress() : 0;
     }
 
     /** Abre la confirmación de borrado desde el menú de acciones. */

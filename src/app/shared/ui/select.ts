@@ -47,8 +47,8 @@ let nextId = 0;
             [ngpSelectDisabled]="disabled()"
             ngpSelectDropdownPlacement="bottom-start"
             [class.flex-1]="labelPosition() === 'inline'"
-            class="group flex w-full min-w-0 items-center gap-2 rounded-lg bg-surface-container-high px-3 text-sm text-on-surface cursor-pointer select-none outline-none transition-colors hover:bg-surface-container-highest focus-visible:outline-2 focus-visible:outline-surface-tint data-[open]:outline-2 data-[open]:outline-surface-tint data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
-            [class]="size() === 'sm' ? 'h-9' : 'h-11'"
+            class="group flex w-full min-w-0 items-center gap-2 border border-outline bg-surface-container-lowest px-3 text-[0.9375rem] text-on-surface cursor-pointer select-none outline-none transition-colors hover:border-on-surface-variant focus-visible:outline-2 focus-visible:outline-surface-tint data-[open]:border-primary data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
+            [class]="size() === 'sm' ? 'h-8 rounded-md' : 'h-11 rounded-lg'"
         >
             <span class="flex-1 min-w-0 truncate text-left" [class.text-on-surface-variant]="!selected()">
                 {{ selected()?.label ?? placeholder() }}
@@ -106,7 +106,7 @@ export class AppSelect<T = string> implements ControlValueAccessor {
             case 'hidden':
                 return 'sr-only';
             default:
-                return 'text-sm font-medium text-on-surface';
+                return 'text-sm font-semibold text-on-surface';
         }
     });
 

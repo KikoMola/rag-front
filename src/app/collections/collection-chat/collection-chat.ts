@@ -1,4 +1,6 @@
+import { DOCUMENT } from '@angular/common';
 import {
+    DestroyRef,
     ChangeDetectionStrategy,
     Component,
     ElementRef,
@@ -16,7 +18,7 @@ import {
     LucideArrowUp,
     LucideBot,
     LucideChevronRight,
-    LucideSparkles,
+    LucideArrowDown,
     LucideArrowLeft,
     LucideLoader,
     LucideBrain,
@@ -29,6 +31,8 @@ import { CollectionsService } from '../../core/services/collections.service';
 import { ChatService } from '../../core/services/chat.service';
 import { AssistantMessage } from '../../shared/chat/assistant-message';
 import { ChatComposer } from '../../shared/chat/chat-composer';
+import { SourcePane } from '../../shared/chat/source-pane';
+import { collectionTone } from '../../shared/ui/tone';
 import { ThinkingTimer } from '../../shared/chat/thinking-timer';
 import type { Collection } from '../../core/models/collection.model';
 import type { Source } from '../../core/models/conversation.model';
@@ -48,7 +52,7 @@ interface ChatMessage {
 
 @Component({
     selector: 'app-collection-chat',
-    imports: [RouterLink, LucideDynamicIcon, AppButton, PageHeader, AssistantMessage, ChatComposer],
+    imports: [RouterLink, LucideDynamicIcon, AppButton, PageHeader, AssistantMessage, ChatComposer, SourcePane],
     templateUrl: './collection-chat.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'flex flex-col h-full' },
@@ -57,7 +61,7 @@ export class CollectionChat implements OnInit, OnDestroy {
     protected readonly LucideArrowUp = LucideArrowUp;
     protected readonly LucideBot = LucideBot;
     protected readonly LucideChevronRight = LucideChevronRight;
-    protected readonly LucideSparkles = LucideSparkles;
+    protected readonly LucideArrowDown = LucideArrowDown;
     protected readonly LucideArrowLeft = LucideArrowLeft;
     protected readonly LucideLoader = LucideLoader;
     protected readonly LucideBrain = LucideBrain;
@@ -75,7 +79,34 @@ export class CollectionChat implements OnInit, OnDestroy {
 
     readonly messagesContainer = viewChild<ElementRef<HTMLDivElement>>('messagesContainer');
 
+    protected readonly tone = collectionTone;
+
+    /** Hay sitio para ver la página citada junto a la conversación. */
+    protected readonly wide = signal(false);
+    /** Mensaje cuyas fuentes ha elegido ver el usuario; null, las de la última respuesta. */
+    private readonly chosenMessage = signal<number | null>(null);
+    protected readonly activeSource = signal(0);
+
+    protected readonly paneIndex = computed(() => {
+        const chosen = this.chosenMessage();
+        if (chosen !== null) return chosen;
+        const messages = this.messages();
+        for (let i = messages.length - 1; i >= 0; i--) {
+            if (messages[i].sources?.length) return i;
+        }
+        return -1;
+    });
+    protected readonly paneSources = computed(() => this.messages()[this.paneIndex()]?.sources ?? []);
+
     constructor() {
+        const query = inject(DOCUMENT).defaultView?.matchMedia?.('(min-width: 72rem)');
+        if (query) {
+            this.wide.set(query.matches);
+            const update = (event: MediaQueryListEvent) => this.wide.set(event.matches);
+            query.addEventListener('change', update);
+            inject(DestroyRef).onDestroy(() => query.removeEventListener('change', update));
+        }
+
         effect(() => {
             const msgs = this.messages();
             if (msgs.length > 0) {
@@ -161,6 +192,8 @@ export class CollectionChat implements OnInit, OnDestroy {
 
         this.messages.update((msgs) => [...msgs, userMsg, assistantMsg]);
         this.inputValue.set('');
+        this.chosenMessage.set(null);
+        this.activeSource.set(0);
         this.streaming.set(true);
 
         let fullResponse = '';
@@ -170,54 +203,55 @@ export class CollectionChat implements OnInit, OnDestroy {
 
         const conversationId$ = this.conversationId()
             ? of(this.conversationId()!)
-            : this.chatService
-                  .createConversation({ mode: 'rag', collection_ids: [this.collectionId()] })
-                  .pipe(
-                      tap((conv) => this.conversationId.set(conv.id)),
-                      map((conv) => conv.id),
-                  );
+            : this.chatService.createConversation({ mode: 'rag', collection_ids: [this.collectionId()] }).pipe(
+                  tap((conv) => this.conversationId.set(conv.id)),
+                  map((conv) => conv.id),
+              );
 
-        this.streamSub = conversationId$
-            .pipe(switchMap((id) => this.chatService.sendMessage(id, question)))
-            .subscribe({
-                next: (event) => {
-                    if (event.type === 'thinking') {
-                        thinkingContent += event.token;
-                        timer.onThinking();
-                        this.updateLastMessage(fullResponse, thinkingContent, sources, timer.seconds);
-                    } else if (event.type === 'sources') {
-                        sources = event.sources;
-                        this.updateLastMessage(fullResponse, thinkingContent, sources, timer.seconds);
-                    } else if (event.type === 'token') {
-                        fullResponse += event.token;
-                        timer.onContent();
-                        this.updateLastMessage(fullResponse, thinkingContent, sources, timer.seconds);
-                    } else if (event.type === 'done') {
-                        this.finishStream();
-                    } else if (event.type === 'error') {
-                        this.messages.update((msgs) => {
-                            const updated = [...msgs];
-                            const last = { ...updated[updated.length - 1] };
-                            last.content = event.error ?? 'Error al procesar la consulta.';
-                            last.streaming = false;
-                            updated[updated.length - 1] = last;
-                            return updated;
-                        });
-                        this.streaming.set(false);
-                    }
-                },
-                error: () => {
+        this.streamSub = conversationId$.pipe(switchMap((id) => this.chatService.sendMessage(id, question))).subscribe({
+            next: (event) => {
+                if (event.type === 'thinking') {
+                    thinkingContent += event.token;
+                    timer.onThinking();
+                    this.updateLastMessage(fullResponse, thinkingContent, sources, timer.seconds);
+                } else if (event.type === 'sources') {
+                    sources = event.sources;
+                    this.updateLastMessage(fullResponse, thinkingContent, sources, timer.seconds);
+                } else if (event.type === 'token') {
+                    fullResponse += event.token;
+                    timer.onContent();
+                    this.updateLastMessage(fullResponse, thinkingContent, sources, timer.seconds);
+                } else if (event.type === 'done') {
+                    this.finishStream();
+                } else if (event.type === 'error') {
                     this.messages.update((msgs) => {
                         const updated = [...msgs];
                         const last = { ...updated[updated.length - 1] };
-                        last.content = 'Error de conexión con el servidor.';
+                        last.content = event.error ?? 'Error al procesar la consulta.';
                         last.streaming = false;
                         updated[updated.length - 1] = last;
                         return updated;
                     });
                     this.streaming.set(false);
-                },
-            });
+                }
+            },
+            error: () => {
+                this.messages.update((msgs) => {
+                    const updated = [...msgs];
+                    const last = { ...updated[updated.length - 1] };
+                    last.content = 'Error de conexión con el servidor.';
+                    last.streaming = false;
+                    updated[updated.length - 1] = last;
+                    return updated;
+                });
+                this.streaming.set(false);
+            },
+        });
+    }
+
+    protected openSource(message: number, source: number): void {
+        this.chosenMessage.set(message);
+        this.activeSource.set(source);
     }
 
     stopStream(): void {

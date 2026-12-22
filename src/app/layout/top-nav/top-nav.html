@@ -1,0 +1,82 @@
+<div [class]="drawer() ? 'stack' : 'bar'">
+    @if (!drawer()) {
+        <a
+            routerLink="/"
+            (click)="navigated.emit()"
+            aria-label="RAG Chat, inicio"
+            class="self-center rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-on-desk"
+        >
+            <app-wordmark />
+        </a>
+    }
+
+    <nav aria-label="Principal">
+        @for (item of navItems(); track item.route) {
+            <a
+                [routerLink]="item.route"
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+                (click)="navigated.emit()"
+                [attr.data-tone]="item.tone"
+                class="divider tab-shape"
+            >
+                <svg [lucideIcon]="item.icon" class="icon"></svg>
+                {{ item.label }}
+            </a>
+        }
+    </nav>
+
+    <!-- Estado de LM Studio y tema -->
+    <div class="tools">
+        <div class="flex items-center gap-2 text-sm" role="status">
+            <span
+                class="size-2.5 rounded-full shrink-0"
+                [class.bg-[#7fe0a0]]="status.state() === 'ok'"
+                [class.bg-[#ffdc3f]]="status.state() === 'no-models'"
+                [class.bg-[#ff8f86]]="status.state() === 'offline'"
+                [class.bg-on-desk-variant]="status.state() === 'checking'"
+                [class.animate-pulse]="status.state() === 'checking'"
+            ></span>
+            <span
+                [class.status-label]="!drawer() && status.state() === 'ok'"
+                class="whitespace-nowrap"
+                ngpTooltipTrigger
+                ngpTooltipTriggerPlacement="bottom"
+            >
+                {{ status.label() }}
+                @if (status.detail()) {
+                    <span class="sr-only">. {{ status.detail() }}</span>
+                }
+            </span>
+            @if (status.state() === 'offline' || status.state() === 'no-models') {
+                <button
+                    type="button"
+                    (click)="status.check()"
+                    class="p-1.5 rounded text-on-desk hover:bg-white/15 cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-on-desk"
+                    aria-label="Volver a comprobar"
+                >
+                    <svg [lucideIcon]="LucideRefreshCw" class="size-4"></svg>
+                </button>
+            }
+        </div>
+
+        <label for="theme-switch" class="flex items-center gap-2.5 cursor-pointer">
+            <svg [lucideIcon]="LucideMoon" [size]="18" aria-hidden="true"></svg>
+            <span class="whitespace-nowrap" [class.sr-only]="!drawer()">Tema oscuro</span>
+            <button
+                id="theme-switch"
+                type="button"
+                ngpSwitch
+                [ngpSwitchChecked]="theme.theme() === 'dark'"
+                (ngpSwitchCheckedChange)="theme.set($event ? 'dark' : 'light')"
+                class="relative inline-flex h-6 w-10.5 shrink-0 items-center rounded-full bg-[#6b7496] transition-colors data-[checked]:bg-[#ffdc3f] cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-desk"
+            >
+                <span
+                    ngpSwitchThumb
+                    class="block size-4.5 translate-x-0.75 rounded-full bg-white transition-transform data-[checked]:translate-x-[21px] data-[checked]:bg-desk"
+                ></span>
+            </button>
+        </label>
+    </div>
+</div>

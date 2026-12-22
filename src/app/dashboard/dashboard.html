@@ -1,141 +1,205 @@
-<div class="flex flex-col gap-8 px-6 py-8 lg:px-10 pb-24 max-w-6xl">
-    <app-page-header title="Inicio" subtitle="Pregunta a tus documentos, retoma lo que dejaste o abre una herramienta." />
-
-    <!-- Preguntar -->
-    <section
-        class="bg-surface-container-lowest rounded-2xl ring-1 ring-outline-variant/30 shadow-sm p-4 sm:p-5 flex flex-col gap-3 focus-within:ring-2 focus-within:ring-surface-tint/50"
-        aria-label="Preguntar"
+<!-- Preguntar -->
+<section class="band pb-28 sm:pb-32" data-page-tone="blue" aria-label="Preguntar">
+    <h1
+        class="mx-auto max-w-7xl px-5 sm:px-10 pt-10 lg:pt-14 font-display font-extrabold text-[clamp(3.25rem,9.3vw,8.375rem)] leading-[0.88] tracking-[-0.045em]"
     >
+        ¿Qué quieres <span class="whitespace-nowrap"><span class="swipe">saber</span>?</span>
+    </h1>
+</section>
+
+<div class="page pt-0!">
+    <div class="sheet relative -mt-20 sm:-mt-22 rounded-2xl focus-within:ring-3 focus-within:ring-[#ffdc3f]">
         <label for="home-question" class="sr-only">Pregunta</label>
         <textarea
             id="home-question"
             rows="2"
-            class="w-full bg-transparent resize-none outline-none text-base text-on-surface placeholder:text-on-surface-variant field-sizing-content min-h-12 max-h-40"
-            placeholder="Pregunta algo a tus documentos…"
+            class="block w-full bg-transparent resize-none outline-none px-5 sm:px-7 pt-6 text-xl sm:text-2xl text-on-surface placeholder:text-on-surface-variant field-sizing-content min-h-24 max-h-60"
+            placeholder="Escribe tu pregunta…"
             [value]="question()"
             (input)="question.set($any($event.target).value)"
             (keydown)="onQuestionKeydown($event)"
         ></textarea>
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-3 p-4 sm:pl-7">
             <app-select
-                class="w-80 max-w-full"
-                size="sm"
+                class="w-full sm:w-80"
                 label="Preguntar a"
                 labelPosition="inline"
                 [options]="targetOptions()"
                 [(value)]="target"
             />
-            <span class="text-xs text-on-surface-variant">
+            <p class="flex-1 min-w-60 text-sm text-on-surface-variant text-pretty max-lg:order-last max-lg:basis-full">
                 @if (targetCollection()) {
                     Responde solo con sus documentos y cita las fuentes.
                 } @else {
-                    Responde el modelo rápido, sin consultar documentos.
+                    Responde sin consultar documentos. Elige una colección para que cite los tuyos.
                 }
-            </span>
-            <button appButton class="ml-auto" [disabled]="!question().trim()" (click)="ask()">
-                <svg [lucideIcon]="LucideSendHorizontal" class="size-4"></svg>
+            </p>
+            <button appButton class="ml-auto h-12! px-6! text-base!" [disabled]="!question().trim()" (click)="ask()">
                 Preguntar
+                <svg [lucideIcon]="LucideArrowRight" class="size-4.5"></svg>
             </button>
         </div>
-    </section>
+    </div>
 
     @if (loading()) {
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 animate-pulse" aria-hidden="true">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 animate-pulse" aria-hidden="true">
             @for (_ of [1, 2, 3]; track $index) {
-                <div class="h-32 rounded-xl bg-surface-container-lowest"></div>
+                <div class="h-60 rounded-2xl bg-surface-container-high"></div>
             }
         </div>
     } @else if (data(); as d) {
+        <!-- Colecciones recientes -->
+        <section class="pt-6" aria-labelledby="recent-heading">
+            <div class="flex items-end justify-between gap-4 mb-4">
+                <h2 id="recent-heading" class="section-title">Colecciones recientes</h2>
+                <a appButton variant="ghost" size="sm" routerLink="/collections">Ver todas</a>
+            </div>
+
+            @if (d.recent_collections.length === 0) {
+                <div class="flex flex-col items-start gap-5">
+                    <p class="max-w-prose text-lg text-on-surface-variant text-pretty">
+                        No hay colecciones todavía. Crea una, sube tus documentos y pregúntales desde aquí.
+                    </p>
+                    <a appButton routerLink="/collections">Crear la primera colección</a>
+                </div>
+            } @else {
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8">
+                    @for (collection of d.recent_collections; track collection.id) {
+                        <app-folder
+                            class="h-60 cursor-pointer rounded-2xl outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-surface-tint"
+                            [count]="collection.document_count"
+                            [tone]="tone(collection.id)"
+                            tabindex="0"
+                            role="link"
+                            [attr.aria-label]="'Abrir colección ' + collection.name"
+                            (click)="openCollection(collection.id)"
+                            (keydown.enter)="openCollection(collection.id)"
+                        >
+                            <span
+                                class="font-display text-[1.75rem] font-extrabold leading-[1.05] tracking-[-0.02em] line-clamp-2 text-pretty"
+                                >{{ collection.name }}</span
+                            >
+                            <span class="mt-auto flex items-end justify-between gap-3 text-[0.9375rem] font-medium">
+                                {{ collection.document_count }}
+                                {{ collection.document_count === 1 ? 'documento' : 'documentos' }}
+                                <svg [lucideIcon]="LucideArrowRight" class="size-6"></svg>
+                            </span>
+                        </app-folder>
+                    }
+                </div>
+            }
+        </section>
+
         <!-- Continuar -->
         @if (lastConversation() || featuredAudio() || lastDocument()) {
-            <section class="flex flex-col gap-3" aria-labelledby="continue-heading">
-                <h2 id="continue-heading" class="text-lg font-bold text-on-surface font-headline">Continuar</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <section class="pt-8" aria-labelledby="continue-heading">
+                <h2 id="continue-heading" class="section-title mb-5">Por donde ibas</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
                     @if (lastConversation(); as conv) {
-                        <article class="bg-surface-container-lowest rounded-xl p-5 flex flex-col gap-2 ring-1 ring-outline-variant/30">
-                            <p class="flex items-center gap-2 text-xs font-semibold text-on-surface-variant">
-                                <svg [lucideIcon]="LucideMessageSquare" class="size-4 text-primary"></svg>
-                                Última conversación
-                            </p>
-                            <h3 class="font-semibold text-on-surface line-clamp-2">{{ conv.title }}</h3>
-                            <p class="text-xs text-on-surface-variant">{{ formatDate(conv.updated_at) }}</p>
-                            <button
-                                appButton
-                                variant="ghost"
-                                size="sm"
-                                class="mt-auto self-start -ml-3"
-                                (click)="continueConversation(conv)"
-                            >
-                                Continuar
-                                <svg [lucideIcon]="LucideArrowRight" class="size-4"></svg>
-                            </button>
+                        <article data-tone="pink" class="flex flex-col">
+                            <div class="flex flex-1 flex-col rounded-3xl rounded-bl-none bg-tone text-on-tone p-6">
+                                <p class="text-sm font-medium">
+                                    Última conversación, {{ formatDate(conv.updated_at) }}
+                                </p>
+                                <h3
+                                    class="mt-2 mb-6 font-display text-[1.75rem] font-extrabold leading-[1.08] tracking-[-0.02em] line-clamp-4 text-pretty"
+                                >
+                                    {{ conv.title }}
+                                </h3>
+                                <button
+                                    appButton
+                                    class="mt-auto self-start bg-[#12162e]! text-white!"
+                                    (click)="continueConversation(conv)"
+                                >
+                                    Continuar
+                                </button>
+                            </div>
+                            <!-- Pico del bocadillo -->
+                            <span class="block -mt-px h-6 w-8 bg-tone [clip-path:polygon(0_0,100%_0,0_100%)]"></span>
                         </article>
                     }
 
                     @if (featuredAudio(); as audio) {
-                        <article class="bg-surface-container-lowest rounded-xl p-5 flex flex-col gap-2 ring-1 ring-outline-variant/30">
-                            <p class="flex items-center gap-2 text-xs font-semibold text-on-surface-variant">
-                                <svg [lucideIcon]="LucideHeadphones" class="size-4 text-primary"></svg>
-                                {{ audio.status === 'done' ? 'Último audio' : 'Audio en preparación' }}
-                            </p>
-                            <h3 class="font-semibold text-on-surface line-clamp-2">{{ audio.title }}</h3>
-                            @if (audio.status === 'done') {
-                                <p class="text-xs text-on-surface-variant">{{ audio.source_name ?? 'Texto pegado' }}</p>
-                                <button
-                                    appButton
-                                    variant="secondary"
-                                    size="sm"
-                                    class="mt-auto self-start"
-                                    (click)="playAudio(audio)"
+                        <app-cassette
+                            class="lg:mb-6"
+                            role="article"
+                            [progress]="
+                                audio.status !== 'done'
+                                    ? audio.progress
+                                    : player.isCurrent(audio.id)
+                                      ? player.progress()
+                                      : 0
+                            "
+                            [spinning]="
+                                audio.status === 'processing' || (player.isCurrent(audio.id) && player.playing())
+                            "
+                        >
+                            <div cassetteLabel>
+                                <p class="text-sm text-on-surface-variant truncate">
+                                    @if (audio.status === 'done') {
+                                        Último audio, de {{ audio.source_name ?? 'un texto pegado' }}
+                                    } @else {
+                                        Audio en preparación
+                                    }
+                                </p>
+                                <h3
+                                    class="mt-1 font-display text-2xl font-extrabold leading-[1.1] tracking-[-0.02em] line-clamp-2 text-pretty"
                                 >
-                                    <svg
-                                        [lucideIcon]="player.isCurrent(audio.id) && player.playing() ? LucidePause : LucidePlay"
-                                        class="size-4"
-                                    ></svg>
-                                    {{ player.isCurrent(audio.id) && player.playing() ? 'Pausar' : 'Escuchar' }}
-                                </button>
-                            } @else {
-                                <div class="mt-auto flex flex-col gap-1">
-                                    <span class="text-xs text-on-surface-variant tabular-nums">
-                                        {{ audio.status === 'pending' ? 'En cola' : 'Generando ' + audio.progress + '%' }}
-                                    </span>
-                                    <div
-                                        class="h-1.5 rounded-full bg-surface-container-high overflow-hidden"
+                                    {{ audio.title }}
+                                </h3>
+                            </div>
+                            <div class="mt-auto flex items-center justify-between gap-3 pl-1">
+                                @if (audio.status === 'done') {
+                                    <span class="text-sm font-medium">Listo para escuchar</span>
+                                    <button appButton class="bg-[#12162e]! text-white!" (click)="playAudio(audio)">
+                                        <svg
+                                            [lucideIcon]="
+                                                player.isCurrent(audio.id) && player.playing()
+                                                    ? LucidePause
+                                                    : LucidePlay
+                                            "
+                                            class="size-4"
+                                        ></svg>
+                                        {{ player.isCurrent(audio.id) && player.playing() ? 'Pausar' : 'Escuchar' }}
+                                    </button>
+                                } @else {
+                                    <span
+                                        class="text-sm font-semibold"
                                         role="progressbar"
                                         aria-valuemin="0"
                                         aria-valuemax="100"
                                         [attr.aria-valuenow]="audio.progress"
                                         [attr.aria-label]="'Progreso de ' + audio.title"
                                     >
-                                        <div class="h-full bg-primary rounded-full" [style.width.%]="audio.progress"></div>
-                                    </div>
-                                    <a routerLink="/tts" class="text-xs font-semibold text-primary mt-1 self-start">Ver en Audio</a>
-                                </div>
-                            }
-                        </article>
+                                        {{
+                                            audio.status === 'pending' ? 'En cola' : 'Generando ' + audio.progress + '%'
+                                        }}
+                                    </span>
+                                    <a appButton class="bg-[#12162e]! text-white!" routerLink="/tts">Ver en Audio</a>
+                                }
+                            </div>
+                        </app-cassette>
                     }
 
                     @if (lastDocument(); as doc) {
-                        <article class="bg-surface-container-lowest rounded-xl p-5 flex flex-col gap-2 ring-1 ring-outline-variant/30">
-                            <p class="flex items-center gap-2 text-xs font-semibold text-on-surface-variant">
-                                <svg [lucideIcon]="LucideFileText" class="size-4 text-primary"></svg>
-                                Último documento
+                        <article class="sheet flex flex-col p-6 lg:mb-6">
+                            <p class="text-sm text-on-surface-variant">
+                                Último documento, en {{ doc.collection_name }}
                             </p>
-                            <h3 class="font-semibold text-on-surface line-clamp-2 break-all">{{ doc.filename }}</h3>
-                            <p class="flex items-center gap-1.5 text-xs" [class]="statusClass(doc.status)">
-                                <svg [lucideIcon]="statusIcon(doc.status)" class="size-3.5"></svg>
-                                {{ statusLabel(doc.status) }}
-                                <span class="text-on-surface-variant">· {{ doc.collection_name }}</span>
-                            </p>
-                            <a
-                                appButton
-                                variant="ghost"
-                                size="sm"
-                                class="mt-auto self-start -ml-3"
-                                [routerLink]="lastDocumentLink()"
+                            <h3
+                                class="mt-2 font-document text-2xl font-semibold leading-tight line-clamp-3 wrap-anywhere"
                             >
+                                {{ doc.filename }}
+                            </h3>
+                            <p
+                                class="flex items-center gap-1.5 mt-3 mb-6 text-sm font-semibold"
+                                [class]="statusClass(doc.status)"
+                            >
+                                <svg [lucideIcon]="statusIcon(doc.status)" class="size-4"></svg>
+                                {{ statusLabel(doc.status) }}
+                            </p>
+                            <a appButton class="mt-auto self-start" [routerLink]="lastDocumentLink()">
                                 Abrir colección
-                                <svg [lucideIcon]="LucideArrowRight" class="size-4"></svg>
                             </a>
                         </article>
                     }
@@ -143,83 +207,30 @@
             </section>
         }
 
-        <!-- Colecciones recientes -->
-        <section class="flex flex-col gap-3" aria-labelledby="recent-heading">
-            <div class="flex items-center justify-between gap-4">
-                <h2 id="recent-heading" class="text-lg font-bold text-on-surface font-headline">Colecciones recientes</h2>
-                <a appButton variant="ghost" size="sm" routerLink="/collections">
-                    Ver todas
-                    <svg [lucideIcon]="LucideArrowRight" class="size-4"></svg>
-                </a>
-            </div>
-
-            @if (d.recent_collections.length === 0) {
-                <div
-                    class="flex flex-col items-center justify-center py-12 text-center gap-3 rounded-xl bg-surface-container-lowest"
-                >
-                    <p class="text-on-surface-variant text-sm">No hay colecciones todavía.</p>
-                    <a appButton variant="secondary" size="sm" routerLink="/collections">Crear la primera colección</a>
-                </div>
-            } @else {
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    @for (collection of d.recent_collections; track collection.id) {
-                        <article
-                            class="group bg-surface-container-lowest p-5 rounded-xl ring-1 ring-outline-variant/30 hover:ring-primary/30 transition-shadow cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-surface-tint flex items-center gap-3"
-                            tabindex="0"
-                            role="link"
-                            [attr.aria-label]="'Abrir colección ' + collection.name"
-                            (click)="openCollection(collection.id)"
-                            (keydown.enter)="openCollection(collection.id)"
-                        >
-                            <span class="size-10 shrink-0 rounded-lg bg-surface-container-low grid place-items-center">
-                                <svg [lucideIcon]="LucideDatabase" class="text-primary" [size]="18"></svg>
-                            </span>
-                            <span class="flex-1 min-w-0">
-                                <span class="block font-semibold text-on-surface truncate">{{ collection.name }}</span>
-                                <span class="block text-xs text-on-surface-variant">
-                                    {{ collection.document_count }}
-                                    {{ collection.document_count === 1 ? 'documento' : 'documentos' }} ·
-                                    {{ formatDate(collection.created_at) }}
-                                </span>
-                            </span>
-                            <svg
-                                [lucideIcon]="LucideArrowRight"
-                                class="size-4 text-on-surface-variant group-hover:text-primary transition-colors"
-                            ></svg>
-                        </article>
-                    }
-                </div>
-            }
-        </section>
-
         <!-- Resumen -->
-        <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-on-surface-variant" aria-label="Resumen">
-            <span class="tabular-nums">{{ d.stats.total_collections }} colecciones</span>
-            <span aria-hidden="true">·</span>
-            <span class="tabular-nums">{{ d.stats.total_documents }} documentos</span>
-            <span aria-hidden="true">·</span>
+        <p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-on-surface-variant" aria-label="Resumen">
+            <span>{{ d.stats.total_collections }} colecciones</span>
+            <span>{{ d.stats.total_documents }} documentos</span>
             <button
                 type="button"
                 [ngpPopoverTrigger]="modelsPopover"
                 ngpPopoverTriggerPlacement="top-start"
-                class="inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 -mx-1.5 hover:bg-surface-container-high hover:text-on-surface cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-surface-tint"
+                class="rounded underline decoration-outline underline-offset-4 hover:text-on-surface cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface-tint"
             >
-                <span class="size-2 rounded-full" [class]="d.stats.models.length ? 'bg-emerald-500' : 'bg-amber-500'"></span>
-                <span class="tabular-nums">{{ d.stats.models.length }} modelos disponibles</span>
+                {{ d.stats.models.length }} modelos disponibles
             </button>
         </p>
         <ng-template #modelsPopover>
             <div
                 ngpPopover
-                class="w-72 rounded-xl bg-surface-container-lowest border border-outline-variant shadow-xl p-4"
+                class="w-72 rounded-lg bg-surface-container-lowest border border-outline-variant shadow-float p-4"
             >
-                <p class="text-sm font-semibold text-on-surface mb-2">Modelos en LM Studio</p>
+                <p class="font-semibold text-on-surface mb-2">Modelos en LM Studio</p>
                 @if (d.stats.models.length) {
-                    <ul class="flex flex-col gap-1">
+                    <ul class="flex flex-col gap-1.5">
                         @for (model of d.stats.models; track model) {
-                            <li class="flex items-center gap-2 text-sm text-on-surface">
-                                <svg [lucideIcon]="LucideCpu" class="size-3.5 text-on-surface-variant shrink-0"></svg>
-                                <span class="font-mono text-xs">{{ model }}</span>
+                            <li class="font-mono text-[0.8125rem] text-on-surface-variant wrap-anywhere">
+                                {{ model }}
                             </li>
                         }
                     </ul>
@@ -229,10 +240,9 @@
             </div>
         </ng-template>
     } @else {
-        <div class="flex flex-col items-center justify-center py-16 text-center gap-2">
-            <svg [lucideIcon]="LucideAlertCircle" class="size-8 text-error"></svg>
-            <p class="font-semibold text-on-surface">No se pudo cargar el resumen</p>
-            <p class="text-sm text-on-surface-variant">Comprueba que el backend está en marcha en el puerto 8000.</p>
-        </div>
+        <app-empty-state
+            title="No se pudo cargar el resumen"
+            text="El backend no responde en el puerto 8000. Arráncalo y recarga la página."
+        />
     }
 </div>

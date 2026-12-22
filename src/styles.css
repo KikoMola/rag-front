@@ -1,87 +1,73 @@
-/* You can add global styles to this file, and also import other style files */
+/* Estilos globales de la aplicación.
+
+   La idea visual: un archivador. Cada sección es un separador con su color de
+   subrayador, que tiñe la pestaña del menú, la cabecera y el fondo de la página
+   (--page). Cada colección es una carpeta con color propio, y ese color la sigue
+   a su página, a su chat y a los fragmentos que se citan de ella.
+
+   Quien fija el color de la página es [data-page-tone] (ver PageHeader). */
 
 @import 'tailwindcss';
-@import 'highlight.js/styles/github-dark-dimmed.css';
 @import './prose.css';
 
+@theme inline {
+    --font-display: 'Gabarito', 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --color-page: var(--page, var(--tone-blue));
+    --color-on-page: var(--on-page, var(--tone-ink));
+    --color-page-wash: color-mix(in oklab, var(--page, var(--tone-blue)) var(--wash), var(--color-surface));
+    --color-tone: var(--tone);
+    --color-on-tone: var(--on-tone);
+}
+
 @theme {
-    /* Light Mode Colors */
-    --color-surface: #f7f9fb;
-    --color-surface-dim: #d8dadc;
-    --color-surface-bright: #f7f9fb;
+    /* Papel */
+    --color-surface: #ffffff;
     --color-surface-container-lowest: #ffffff;
-    --color-surface-container-low: #f2f4f6;
-    --color-surface-container: #eceef0;
-    --color-surface-container-high: #e6e8ea;
-    --color-surface-container-highest: #e0e3e5;
-    --color-surface-variant: #e0e3e5;
-    --color-surface-tint: #4f54b4;
+    --color-surface-container-low: #f6f7fa;
+    --color-surface-container: #eff1f6;
+    --color-surface-container-high: #e7eaf1;
+    --color-surface-container-highest: #dce0ea;
+    --color-surface-tint: #2441d6;
 
-    --color-primary: #15157d;
-    --color-primary-container: #2e3192;
-    --color-primary-fixed: #e1e0ff;
-    --color-primary-fixed-dim: #c0c1ff;
+    /* Tinta */
+    --color-on-surface: #171c2c;
+    --color-on-surface-variant: #535b6e;
+    --color-outline: #858c9d;
+    --color-outline-variant: #dbdfe8;
 
-    --color-secondary: #515f74;
-    --color-secondary-container: #d5e3fc;
-    --color-secondary-fixed: #d5e3fc;
-    --color-secondary-fixed-dim: #b9c7df;
-
-    --color-tertiary: #002f1e;
-    --color-tertiary-container: #004830;
-    --color-tertiary-fixed: #6ffbbe;
-    --color-tertiary-fixed-dim: #4edea3;
-
-    --color-error: #ba1a1a;
-    --color-error-container: #ffdad6;
-
-    --color-on-surface: #191c1e;
-    --color-on-surface-variant: #464652;
+    /* Boli: enlaces, foco y selección */
+    --color-primary: #2441d6;
+    --color-primary-hover: #1a31ab;
     --color-on-primary: #ffffff;
-    --color-on-primary-container: #9da1ff;
-    --color-on-primary-fixed: #04006d;
-    --color-on-primary-fixed-variant: #373a9b;
-    --color-on-secondary: #ffffff;
-    --color-on-secondary-container: #57657a;
-    --color-on-secondary-fixed: #0d1c2e;
-    --color-on-secondary-fixed-variant: #3a485b;
-    --color-on-tertiary: #ffffff;
-    --color-on-tertiary-container: #22c087;
-    --color-on-tertiary-fixed: #002113;
-    --color-on-tertiary-fixed-variant: #005236;
+    --color-primary-container: #e8edfd;
+    --color-on-primary-container: #1a3699;
+
+    /* Subrayador */
+    --color-mark: #ffe04a;
+    --color-mark-wash: #fff2a3;
+    --color-on-mark: #171c2c;
+
+    /* Estados */
+    --color-success: #18683f;
+    --color-error: #b3261e;
+    --color-error-hover: #8f1c16;
     --color-on-error: #ffffff;
-    --color-on-error-container: #93000a;
-    --color-on-background: #191c1e;
+    --color-error-container: #fdeae8;
+    --color-on-error-container: #8f1c16;
 
-    --color-outline: #777683;
-    --color-outline-variant: #c7c5d4;
+    --color-inverse-surface: #12162e;
+    --color-inverse-on-surface: #f5f6fb;
 
-    --color-inverse-surface: #2d3133;
-    --color-inverse-on-surface: #eff1f3;
-    --color-inverse-primary: #c0c1ff;
+    /* Mesa: la barra superior, oscura en los dos temas */
+    --color-desk: #12162e;
+    --color-on-desk: #f1f3fb;
+    --color-on-desk-variant: #a9b1cf;
 
-    --color-background: #f7f9fb;
+    --font-body: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-document: 'Literata', ui-serif, Georgia, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
 
-    /* Dark Mode Colors */
-    --color-dark-surface: #060e20;
-    --color-dark-surface-bright: #172b54;
-    --color-dark-surface-container-lowest: #040a18;
-    --color-dark-surface-container-low: #081329;
-    --color-dark-surface-container: #0c1934;
-    --color-dark-surface-container-high: #10203f;
-    --color-dark-surface-container-highest: #142449;
-
-    --color-dark-primary: #9093ff;
-    --color-dark-primary-dim: #6063ee;
-    --color-dark-on-surface: #dee5ff;
-    --color-dark-on-surface-variant: #9baad6;
-    --color-dark-outline: #65759e;
-    --color-dark-outline-variant: #38476d;
-
-    /* Fonts */
-    --font-headline: 'Manrope', sans-serif;
-    --font-body: 'Inter', sans-serif;
-    --font-label: 'Inter', sans-serif;
+    --shadow-float: 0 1px 2px rgb(23 28 44 / 0.06), 0 12px 32px -8px rgb(23 28 44 / 0.2);
 }
 
 /* ─── Tema oscuro ───────────────────────────────────────────────────
@@ -90,71 +76,92 @@
    data-theme en <html>. */
 
 :root {
-    --toast-success: #4edea3;
-    --toast-error: #ffb4ab;
     color-scheme: light;
+
+    --tone-ink: #12162e;
+    --tone-blue: #2b49e6;
+    --tone-pink: #ff9ec6;
+    --tone-yellow: #ffdc3f;
+    --tone-green: #7fe0a0;
+    --tone-orange: #ffae5e;
+    --tone-lilac: #c3abff;
+    --tone-sky: #8fcdff;
+    --wash: 13%;
+    --film: var(--tone-ink);
+    --paper: #ffffff;
+    --paper-line: #dde1ec;
+    --shadow-paper: 0 1px 1px rgb(18 22 46 / 0.08), 0 6px 18px -6px rgb(18 22 46 / 0.18);
+
+    --toast-success: #7fd9a8;
+    --toast-error: #ffb3ab;
+
+    --code-keyword: #a3277a;
+    --code-string: #18683f;
+    --code-number: #9a4a00;
+    --code-title: #1f42c2;
+    --code-comment: #5f677a;
 }
 
 :root[data-theme='dark'] {
     color-scheme: dark;
 
-    --color-surface: #070f22;
-    --color-surface-dim: #040a18;
-    --color-surface-bright: #182a52;
-    --color-surface-container-lowest: #0d1a36;
-    --color-surface-container-low: #0b1630;
-    --color-surface-container: #10203f;
-    --color-surface-container-high: #15254a;
-    --color-surface-container-highest: #1b2d57;
-    --color-surface-variant: #1b2d57;
-    --color-surface-tint: #9093ff;
+    --color-surface: #12151d;
+    --color-surface-container-lowest: #212637;
+    --color-surface-container-low: #181c26;
+    --color-surface-container: #1f2431;
+    --color-surface-container-high: #282e3d;
+    --color-surface-container-highest: #343b4d;
+    --color-surface-tint: #a6baff;
 
-    --color-primary: #a9acff;
-    --color-primary-container: #7c80f7;
-    --color-primary-fixed: #262b7a;
-    --color-primary-fixed-dim: #373a9b;
-    --color-on-primary: #0a0b3d;
-    --color-on-primary-container: #e1e0ff;
-    --color-on-primary-fixed: #e1e0ff;
-    --color-on-primary-fixed-variant: #c0c1ff;
+    --color-on-surface: #e8ebf3;
+    --color-on-surface-variant: #a8b0c3;
+    --color-outline: #788096;
+    --color-outline-variant: #2d3445;
 
-    --color-secondary: #b9c7df;
-    --color-secondary-container: #2b3a55;
-    --color-secondary-fixed: #2b3a55;
-    --color-secondary-fixed-dim: #3a485b;
-    --color-on-secondary: #233144;
-    --color-on-secondary-container: #d5e3fc;
-    --color-on-secondary-fixed: #d5e3fc;
-    --color-on-secondary-fixed-variant: #b9c7df;
+    --color-primary: #a6baff;
+    --color-primary-hover: #c3d0ff;
+    --color-on-primary: #0f1c4d;
+    --color-primary-container: #232e56;
+    --color-on-primary-container: #d3ddff;
 
-    --color-tertiary: #4edea3;
-    --color-tertiary-container: #005236;
-    --color-tertiary-fixed: #005236;
-    --color-tertiary-fixed-dim: #4edea3;
-    --color-on-tertiary: #003825;
-    --color-on-tertiary-container: #6ffbbe;
-    --color-on-tertiary-fixed: #6ffbbe;
-    --color-on-tertiary-fixed-variant: #6ffbbe;
+    --color-mark: #f3d548;
+    --color-mark-wash: #4b431a;
 
-    --color-error: #ffb4ab;
-    --color-error-container: #5c0b10;
-    --color-on-error: #690005;
+    --color-success: #7fd9a8;
+    --color-error: #ffb3ab;
+    --color-error-hover: #ffcfc9;
+    --color-on-error: #5c0f0a;
+    --color-error-container: #4a1b18;
     --color-on-error-container: #ffdad6;
 
-    --color-on-surface: #dee5ff;
-    --color-on-surface-variant: #a3b1db;
-    --color-on-background: #dee5ff;
-    --color-background: #070f22;
+    --color-inverse-surface: #e8ebf3;
+    --color-inverse-on-surface: #171c2c;
 
-    --color-outline: #6d7da6;
-    --color-outline-variant: #2e3d63;
+    --shadow-float: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -8px rgb(0 0 0 / 0.6);
 
-    --color-inverse-surface: #dee5ff;
-    --color-inverse-on-surface: #10203f;
-    --color-inverse-primary: #2e3192;
+    --color-desk: #080a12;
 
-    --toast-success: #006c49;
-    --toast-error: #ba1a1a;
+    --tone-blue: #3450e0;
+    --tone-pink: #ee8fb6;
+    --tone-yellow: #edca3c;
+    --tone-green: #6fcb8e;
+    --tone-orange: #ee9f52;
+    --tone-lilac: #b19af0;
+    --tone-sky: #7db9ea;
+    --wash: 7%;
+    --film: #4a5272;
+    --paper: #dfe2ec;
+    --paper-line: #b9bfd0;
+    --shadow-paper: 0 1px 1px rgb(0 0 0 / 0.3), 0 8px 22px -6px rgb(0 0 0 / 0.5);
+
+    --toast-success: #18683f;
+    --toast-error: #b3261e;
+
+    --code-keyword: #f0a3d4;
+    --code-string: #9adbb4;
+    --code-number: #f2b880;
+    --code-title: #a6baff;
+    --code-comment: #98a1b5;
 }
 
 body {
@@ -162,6 +169,452 @@ body {
     color: var(--color-on-surface);
     background: var(--color-surface);
     -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+    background: var(--color-mark);
+    color: var(--color-on-mark);
+}
+
+/* ─── Colores de separador ──────────────────────────────────────────── */
+
+[data-tone] {
+    --on-tone: var(--tone-ink);
+    --tone-back: color-mix(in oklab, var(--tone) 80%, var(--tone-ink));
+}
+
+[data-tone='blue'] {
+    --tone: var(--tone-blue);
+}
+
+[data-tone='pink'] {
+    --tone: var(--tone-pink);
+}
+
+[data-tone='yellow'] {
+    --tone: var(--tone-yellow);
+}
+
+[data-tone='green'] {
+    --tone: var(--tone-green);
+}
+
+[data-tone='orange'] {
+    --tone: var(--tone-orange);
+}
+
+[data-tone='lilac'] {
+    --tone: var(--tone-lilac);
+}
+
+[data-tone='sky'] {
+    --tone: var(--tone-sky);
+}
+
+[data-tone='blue'] {
+    --on-tone: #ffffff;
+}
+
+:root:has([data-page-tone='blue']) {
+    --page: var(--tone-blue);
+    --on-page: #ffffff;
+}
+
+:root:has([data-page-tone='pink']) {
+    --page: var(--tone-pink);
+    --on-page: var(--tone-ink);
+}
+
+:root:has([data-page-tone='yellow']) {
+    --page: var(--tone-yellow);
+    --on-page: var(--tone-ink);
+}
+
+:root:has([data-page-tone='green']) {
+    --page: var(--tone-green);
+    --on-page: var(--tone-ink);
+}
+
+:root:has([data-page-tone='orange']) {
+    --page: var(--tone-orange);
+    --on-page: var(--tone-ink);
+}
+
+:root:has([data-page-tone='lilac']) {
+    --page: var(--tone-lilac);
+    --on-page: var(--tone-ink);
+}
+
+:root:has([data-page-tone='sky']) {
+    --page: var(--tone-sky);
+    --on-page: var(--tone-ink);
+}
+
+/* ─── Superficies de color ──────────────────────────────────────────── */
+
+/* Fuera de @layer: aquí los botones deben ganar a sus propias utilidades */
+
+/* Cabecera de página: el papel del separador, a sangre */
+.band {
+    background: var(--color-page);
+    color: var(--color-on-page);
+}
+
+.band [data-variant='primary'] {
+    background: var(--tone-ink);
+    color: #ffffff;
+}
+
+.band [data-variant='primary']:hover {
+    background: color-mix(in oklab, var(--tone-ink) 85%, #ffffff);
+}
+
+.band :is([data-variant='secondary'], [data-variant='ghost']) {
+    border: 1.5px solid var(--color-on-page);
+    background: transparent;
+    color: var(--color-on-page);
+}
+
+.band [data-variant='ghost'] {
+    border-color: transparent;
+}
+
+.band :is([data-variant='secondary'], [data-variant='ghost']):hover,
+.band [aria-pressed='true'] {
+    background: color-mix(in oklab, var(--color-on-page) 14%, transparent);
+}
+
+.band :focus-visible {
+    outline-color: var(--color-on-page);
+}
+
+/* Botones escritos en la tapa de una carpeta o en otro objeto de color */
+[data-tone] .on-folder [data-variant='primary'],
+[data-tone] .on-folder [data-variant='danger'] {
+    background: var(--tone-ink);
+    color: #ffffff;
+}
+
+[data-tone] :is(.front, .on-folder) [data-variant='ghost'] {
+    color: inherit;
+}
+
+[data-tone] :is(.front, .on-folder) [data-variant='ghost']:hover {
+    background: color-mix(in oklab, currentcolor 13%, transparent);
+}
+
+@layer components {
+    /* ─── Página ──────────────────────────────────────────── */
+
+    .page {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        width: 100%;
+        max-width: 80rem;
+        margin-inline: auto;
+        padding: 2rem 1.25rem 6rem;
+    }
+
+    @media (min-width: 40rem) {
+        .page {
+            padding-inline: 2.5rem;
+        }
+    }
+
+    .section-title {
+        font-family: var(--font-display);
+        font-size: 1.75rem;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+    }
+
+    /* Hoja de papel sobre la página */
+    .sheet {
+        border-radius: 0.375rem;
+        background: var(--color-surface-container-lowest);
+        box-shadow: var(--shadow-paper);
+    }
+
+    /* Pregunta sugerida: un bocadillo por enviar */
+    .suggestion {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.875rem;
+        padding: 0.75rem 1.25rem;
+        border-radius: 1.375rem 1.375rem 1.375rem 0;
+        background: color-mix(in oklab, var(--color-page) 38%, var(--color-surface));
+        color: var(--color-on-surface);
+        font-size: 1.0625rem;
+        font-weight: 550;
+        text-align: left;
+        cursor: pointer;
+        outline: none;
+        transition: background-color 140ms;
+    }
+
+    .suggestion:hover {
+        background: var(--color-page);
+        color: var(--color-on-page);
+    }
+
+    .suggestion:focus-visible {
+        outline: 2px solid var(--color-surface-tint);
+        outline-offset: 2px;
+    }
+
+    /* Hoja con la esquina doblada */
+    .page-sheet {
+        --fold: 1.75rem;
+        background:
+            linear-gradient(225deg, transparent 50%, var(--color-surface-container-highest) 0) top right / var(--fold)
+                var(--fold) no-repeat,
+            var(--color-surface-container-lowest);
+        clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+    }
+
+    /* Forma de pestaña de carpeta: un trapecio de esquinas redondas */
+    .tab-shape {
+        position: relative;
+        isolation: isolate;
+    }
+
+    .tab-shape::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: 0.75rem 0.75rem 0 0;
+        background: var(--tab-color, var(--tone));
+        transform: perspective(3rem) rotateX(18deg);
+        transform-origin: bottom;
+    }
+
+    /* ─── Subrayador ────────────────────────────────────────────────── */
+
+    /* Fragmento de un documento: serif y subrayado línea a línea */
+    .excerpt {
+        font-family: var(--font-document);
+        line-height: 1.75;
+    }
+
+    .excerpt > mark {
+        padding: 0.1em 0.2em;
+        margin-inline: -0.2em;
+        border-radius: 0.2em;
+        background: var(--color-page);
+        color: var(--color-on-page);
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+    }
+
+    /* Número de fuente, como una marca en el margen */
+    .source-number {
+        display: inline-grid;
+        place-items: center;
+        min-width: 1.25rem;
+        height: 1.25rem;
+        padding-inline: 0.25rem;
+        border-radius: 0.25rem;
+        background: var(--color-page);
+        color: var(--color-on-page);
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    /* ─── Formularios ───────────────────────────────────────────────── */
+
+    .field {
+        width: 100%;
+        padding: 0.625rem 0.75rem;
+        border: 1px solid var(--color-outline);
+        border-radius: 0.5rem;
+        background: var(--color-surface-container-lowest);
+        color: var(--color-on-surface);
+        font-size: 0.9375rem;
+        outline: none;
+        transition: border-color 120ms;
+    }
+
+    .field:hover {
+        border-color: var(--color-on-surface-variant);
+    }
+
+    .field:focus {
+        border-color: var(--color-primary);
+        box-shadow: inset 0 0 0 1px var(--color-primary);
+    }
+
+    .field::placeholder {
+        color: var(--color-on-surface-variant);
+    }
+
+    .field-label {
+        display: block;
+        margin-bottom: 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    /* ─── Conmutador de vistas ──────────────────────────────────────── */
+
+    .segmented {
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 0.5rem;
+        background: var(--color-surface-container);
+    }
+
+    .segmented > button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        height: 2rem;
+        padding-inline: 0.75rem;
+        border-radius: 0.3125rem;
+        font-size: 0.875rem;
+        font-weight: 550;
+        color: var(--color-on-surface-variant);
+        cursor: pointer;
+        outline: none;
+        transition:
+            background-color 120ms,
+            color 120ms;
+    }
+
+    .segmented > button:hover {
+        color: var(--color-on-surface);
+    }
+
+    .segmented > button:focus-visible {
+        outline: 2px solid var(--color-surface-tint);
+    }
+
+    .segmented > button:is([data-selected], [data-active], [aria-selected='true'], [aria-pressed='true']) {
+        background: var(--color-page);
+        color: var(--color-on-page);
+    }
+
+    /* ─── Barra de progreso ─────────────────────────────────────────── */
+
+    .progress {
+        display: block;
+        width: 100%;
+        height: 0.375rem;
+        overflow: hidden;
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        background: var(--color-surface-container-high);
+    }
+
+    .progress > div {
+        height: 100%;
+        border-radius: 999px;
+        background: var(--color-primary);
+        transition: width 500ms;
+    }
+
+    .progress::-webkit-progress-bar {
+        background: transparent;
+    }
+
+    .progress::-webkit-progress-value {
+        border-radius: 999px;
+        background: var(--color-primary);
+        transition: inline-size 500ms;
+    }
+
+    .progress::-moz-progress-bar {
+        border-radius: 999px;
+        background: var(--color-primary);
+    }
+
+    /* ─── Diálogos (ng-primitives/dialog) ───────────────────────────── */
+
+    .dialog-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        background: rgb(15 19 32 / 0.45);
+        animation: fade-in 120ms ease-out;
+    }
+
+    .dialog-panel {
+        width: 100%;
+        max-height: calc(100dvh - 2rem);
+        overflow-y: auto;
+        padding: 1.5rem;
+        border: 1px solid var(--color-outline-variant);
+        border-radius: 1rem;
+        background: var(--color-surface-container-lowest);
+        box-shadow: var(--shadow-float);
+        animation: rise-in 160ms ease-out;
+    }
+
+    .drawer-overlay {
+        place-items: start;
+        padding: 0;
+    }
+
+    .dialog-title {
+        font-family: var(--font-display);
+        font-size: 1.625rem;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+    }
+
+    /* ─── Aviso al arrastrar archivos ───────────────────────────────── */
+
+    .drop-overlay {
+        pointer-events: none;
+        position: fixed;
+        inset: 3.75rem 0 0;
+        z-index: 30;
+        display: grid;
+        place-items: center;
+        padding: 2rem;
+        background: var(--color-page);
+        color: var(--color-on-page);
+        animation: fade-in 120ms ease-out;
+    }
+
+    @media (min-width: 48rem) {
+        .drop-overlay {
+            top: 4.25rem;
+        }
+    }
+
+    .drop-overlay > p {
+        max-width: 16ch;
+        font-family: var(--font-display);
+        font-size: clamp(2.5rem, 6vw, 5rem);
+        font-weight: 800;
+        line-height: 0.95;
+        letter-spacing: -0.03em;
+        text-align: center;
+        text-wrap: balance;
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        translate: 0 0.5rem;
+    }
 }
 
 /* ─── Ayudas emergentes (ng-primitives/tooltip) ─────────────────────── */
@@ -178,7 +631,7 @@ body {
     font-family: var(--font-body);
     font-size: 0.75rem;
     line-height: 1.3;
-    box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+    box-shadow: var(--shadow-float);
     pointer-events: none;
     animation: tooltip-in 120ms ease-out;
 }
@@ -201,10 +654,10 @@ body {
     align-items: flex-start;
     gap: 0.75rem;
     padding: 0.875rem 1rem;
-    border-radius: 0.75rem;
+    border-radius: 0.625rem;
     background: var(--color-inverse-surface);
     color: var(--color-inverse-on-surface);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+    box-shadow: var(--shadow-float);
     font-family: var(--font-body);
     z-index: var(--ngp-toast-z-index);
     transform: translateY(calc(-1 * var(--ngp-toast-offset, 0px) + var(--ngp-toast-swipe-amount-y, 0px)))
@@ -233,7 +686,7 @@ body {
 }
 
 .app-toast[data-kind='info'] .app-toast-icon {
-    color: var(--color-inverse-primary);
+    color: inherit;
 }
 
 @keyframes toast-in {
@@ -256,7 +709,7 @@ body {
     background: var(--color-surface-container-lowest);
     color: var(--color-on-surface);
     border: 1px solid var(--color-outline-variant);
-    box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+    box-shadow: var(--shadow-float);
     font-family: var(--font-body);
     animation: tooltip-in 120ms ease-out;
 }
@@ -312,7 +765,7 @@ body {
     background: var(--color-surface-container-lowest);
     color: var(--color-on-surface);
     border: 1px solid var(--color-outline-variant);
-    box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+    box-shadow: var(--shadow-float);
     font-family: var(--font-body);
     font-size: 0.875rem;
     outline: none;
@@ -394,6 +847,62 @@ body {
     }
 }
 
+/* ─── Objetos ───────────────────────────────────────────────────────── */
+
+/* Pasada de subrayador en el titular de Inicio */
+.swipe {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    padding-inline: 0.1em;
+    margin-inline: -0.02em;
+    color: var(--tone-ink);
+}
+
+.swipe::before {
+    content: '';
+    position: absolute;
+    inset: 0.1em 0 -0.02em;
+    z-index: -1;
+    background: var(--tone-yellow);
+    clip-path: polygon(0 9%, 98% 0, 100% 90%, 1.5% 100%);
+    transform-origin: left;
+    animation: swipe 520ms 180ms cubic-bezier(0.6, 0, 0.2, 1) backwards;
+}
+
+@keyframes swipe {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+/* Luz del escáner sobre un documento en proceso */
+.scan-light::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 28%;
+    background: linear-gradient(to top, var(--color-page), transparent);
+    border-bottom: 2px solid var(--color-page);
+    animation: scan 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes scan {
+    from {
+        transform: translateY(-100%);
+    }
+    to {
+        transform: translateY(360%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .swipe::before,
+    .scan-light::after {
+        animation: none;
+    }
+}
+
 /* ─── Menú desplegable del móvil ────────────────────────────────────── */
 
 .mobile-drawer {
@@ -406,7 +915,12 @@ body {
     }
 }
 
+.nav-sheet {
+    animation: rise-in 180ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .nav-sheet,
     .mobile-drawer {
         animation: none;
     }
@@ -414,18 +928,13 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     [ngpTooltip],
+    [ngpMenu],
+    [ngpPopover],
+    .app-select-dropdown,
+    .dialog-overlay,
+    .dialog-panel,
     .app-toast {
         animation: none;
         transition: none;
     }
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-.font-headline {
-    font-family: var(--font-headline);
 }

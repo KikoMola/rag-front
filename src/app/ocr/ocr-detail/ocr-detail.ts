@@ -1,29 +1,18 @@
-import {
-    ChangeDetectionStrategy,
-    Component,
-    OnDestroy,
-    OnInit,
-    inject,
-    signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EMPTY, interval, Subscription } from 'rxjs';
 import { catchError, startWith, switchMap, takeWhile } from 'rxjs/operators';
 import {
     LucideAlertCircle,
     LucideArrowLeft,
-    LucideCalendar,
     LucideCheckCircle,
     LucideChevronRight,
-    LucideClock,
     LucideCopy,
     LucideFileImage,
     LucideFileText,
     LucideFolderPlus,
-    LucideFolderOpen,
     LucideHeadphones,
     LucideLoader,
-    LucideScanText,
     LucideDynamicIcon,
     LucideX,
 } from '@lucide/angular';
@@ -42,7 +31,10 @@ import { MarkdownPipe } from '../../core/pipes/markdown.pipe';
 import type { Collection } from '../../core/models/collection.model';
 import type { OcrDocument } from '../../core/models/ocr-document.model';
 import { AppButton } from '../../shared/ui/button';
+import { Folder } from '../../shared/ui/folder';
+import { collectionTone } from '../../shared/ui/tone';
 import { PageHeader } from '../../shared/ui/page-header';
+import { Status } from '../../shared/ui/status';
 import { ToastService } from '../../shared/ui/toast';
 
 const POLL_INTERVAL_MS = 3000;
@@ -54,7 +46,9 @@ const POLL_INTERVAL_MS = 3000;
         LucideDynamicIcon,
         MarkdownPipe,
         AppButton,
+        Folder,
         PageHeader,
+        Status,
         NgpTabset,
         NgpTabList,
         NgpTabButton,
@@ -70,21 +64,19 @@ const POLL_INTERVAL_MS = 3000;
     host: { class: 'flex flex-col h-full overflow-hidden' },
 })
 export class OcrDetail implements OnInit, OnDestroy {
+    protected readonly tone = collectionTone;
+
     protected readonly LucideFolderPlus = LucideFolderPlus;
-    protected readonly LucideFolderOpen = LucideFolderOpen;
     protected readonly LucideHeadphones = LucideHeadphones;
     protected readonly LucideX = LucideX;
     protected readonly LucideAlertCircle = LucideAlertCircle;
     protected readonly LucideArrowLeft = LucideArrowLeft;
-    protected readonly LucideCalendar = LucideCalendar;
     protected readonly LucideCheckCircle = LucideCheckCircle;
     protected readonly LucideChevronRight = LucideChevronRight;
-    protected readonly LucideClock = LucideClock;
     protected readonly LucideCopy = LucideCopy;
     protected readonly LucideFileImage = LucideFileImage;
     protected readonly LucideFileText = LucideFileText;
     protected readonly LucideLoader = LucideLoader;
-    protected readonly LucideScanText = LucideScanText;
 
     private readonly ocrService = inject(OcrService);
     private readonly route = inject(ActivatedRoute);
@@ -209,6 +201,12 @@ export class OcrDetail implements OnInit, OnDestroy {
     }
 
     formatDate(iso: string): string {
-        return new Date(iso).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        return new Date(iso).toLocaleDateString('es-ES', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+        });
     }
 }

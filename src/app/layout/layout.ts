@@ -1,19 +1,19 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { LucideDynamicIcon, LucideMenu } from '@lucide/angular';
+import { LucideDynamicIcon, LucideMenu, LucideX } from '@lucide/angular';
 import { NgpDialog, NgpDialogOverlay, NgpDialogTitle, NgpDialogTrigger } from 'ng-primitives/dialog';
-import { AppButton } from '../shared/ui/button';
+import { Wordmark } from '../shared/ui/wordmark';
 import { PlayerBar } from './player-bar/player-bar';
-import { Sidebar } from './sidebar/sidebar';
+import { TopNav } from './top-nav/top-nav';
 
 @Component({
     selector: 'app-layout',
     imports: [
         RouterOutlet,
-        Sidebar,
+        TopNav,
         PlayerBar,
         LucideDynamicIcon,
-        AppButton,
+        Wordmark,
         NgpDialog,
         NgpDialogOverlay,
         NgpDialogTitle,
@@ -21,7 +21,9 @@ import { Sidebar } from './sidebar/sidebar';
     ],
     templateUrl: './layout.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'flex h-dvh flex-col bg-desk' },
 })
 export class Layout {
     protected readonly LucideMenu = LucideMenu;
+    protected readonly LucideX = LucideX;
 }

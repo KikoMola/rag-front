@@ -8,7 +8,6 @@ import {
     LucideLoader,
     LucideTrash2,
     LucideUpload,
-    LucideVideo,
     LucideX,
 } from '@lucide/angular';
 import {
@@ -22,7 +21,9 @@ import { EMPTY, Subject, type Subscription, catchError, filter, interval, switch
 import type { TranscriptionListItem } from '../core/models/transcription.model';
 import { TranscriptionService } from '../core/services/transcription.service';
 import { AppButton } from '../shared/ui/button';
+import { EmptyState } from '../shared/ui/empty-state';
 import { PageHeader } from '../shared/ui/page-header';
+import { Status } from '../shared/ui/status';
 import { ToastService } from '../shared/ui/toast';
 
 const POLL_INTERVAL_MS = 3000;
@@ -54,9 +55,12 @@ const ACCEPTED_EXTENSIONS = [
         NgpDialogTitle,
         NgpDialogTrigger,
         AppButton,
+        EmptyState,
         PageHeader,
+        Status,
     ],
     templateUrl: './transcription.html',
+    styleUrl: './transcription.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'block min-h-full relative',
@@ -72,7 +76,6 @@ export class TranscriptionPage {
     protected readonly LucideLoader = LucideLoader;
     protected readonly LucideTrash2 = LucideTrash2;
     protected readonly LucideUpload = LucideUpload;
-    protected readonly LucideVideo = LucideVideo;
     protected readonly LucideX = LucideX;
     protected readonly accept = ACCEPTED_EXTENSIONS.join(',');
 
@@ -222,6 +225,13 @@ export class TranscriptionPage {
     formatBytes(bytes: number): string {
         const mb = bytes / 1024 ** 2;
         return mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toFixed(1)} MB`;
+    }
+
+    /** Ancho de la tira respecto a la grabación más larga, con un mínimo para que quepa la duración. */
+    protected filmWidth(item: TranscriptionListItem): number {
+        const longest = Math.max(...this.items().map((i) => i.duration_seconds ?? 0));
+        if (!longest || !item.duration_seconds) return 30;
+        return Math.max(12, (item.duration_seconds / longest) * 100);
     }
 
     formatDuration(seconds: number): string {

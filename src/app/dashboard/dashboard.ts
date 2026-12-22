@@ -5,15 +5,9 @@ import {
     LucideArrowRight,
     LucideCheckCircle2,
     LucideClock,
-    LucideCpu,
-    LucideDatabase,
     LucideDynamicIcon,
-    LucideFileText,
-    LucideHeadphones,
-    LucideMessageSquare,
     LucidePause,
     LucidePlay,
-    LucideSendHorizontal,
 } from '@lucide/angular';
 import { NgpPopover, NgpPopoverTrigger } from 'ng-primitives/popover';
 import { AudioPlayerService } from '../core/services/audio-player.service';
@@ -26,7 +20,10 @@ import type { Collection } from '../core/models/collection.model';
 import type { ConversationListItem } from '../core/models/conversation.model';
 import type { TtsAudioListItem } from '../core/models/tts-audio.model';
 import { AppButton } from '../shared/ui/button';
-import { PageHeader } from '../shared/ui/page-header';
+import { EmptyState } from '../shared/ui/empty-state';
+import { Folder } from '../shared/ui/folder';
+import { collectionTone } from '../shared/ui/tone';
+import { Cassette } from '../shared/ui/cassette';
 import { AppSelect } from '../shared/ui/select';
 import type { SelectOption } from '../shared/ui/select';
 
@@ -35,7 +32,17 @@ const GENERAL_CHAT = 'general';
 
 @Component({
     selector: 'app-dashboard',
-    imports: [LucideDynamicIcon, RouterLink, AppButton, AppSelect, PageHeader, NgpPopover, NgpPopoverTrigger],
+    imports: [
+        LucideDynamicIcon,
+        RouterLink,
+        AppButton,
+        AppSelect,
+        EmptyState,
+        Folder,
+        Cassette,
+        NgpPopover,
+        NgpPopoverTrigger,
+    ],
     templateUrl: './dashboard.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -51,14 +58,8 @@ export class Dashboard implements OnInit {
     protected readonly LucideArrowRight = LucideArrowRight;
     protected readonly LucideCheckCircle2 = LucideCheckCircle2;
     protected readonly LucideClock = LucideClock;
-    protected readonly LucideCpu = LucideCpu;
-    protected readonly LucideDatabase = LucideDatabase;
-    protected readonly LucideFileText = LucideFileText;
-    protected readonly LucideHeadphones = LucideHeadphones;
-    protected readonly LucideMessageSquare = LucideMessageSquare;
     protected readonly LucidePause = LucidePause;
     protected readonly LucidePlay = LucidePlay;
-    protected readonly LucideSendHorizontal = LucideSendHorizontal;
     protected readonly GENERAL_CHAT = GENERAL_CHAT;
 
     protected readonly loading = signal(true);
@@ -165,6 +166,8 @@ export class Dashboard implements OnInit {
         });
     }
 
+    protected readonly tone = collectionTone;
+
     protected openCollection(id: number): void {
         this.router.navigate(['/collections', id]);
     }
@@ -180,7 +183,7 @@ export class Dashboard implements OnInit {
     }
 
     protected statusClass(status: string): string {
-        if (status === 'indexed') return 'text-on-tertiary-fixed-variant';
+        if (status === 'indexed') return 'text-success';
         if (status === 'error') return 'text-error';
         return 'text-on-surface-variant';
     }

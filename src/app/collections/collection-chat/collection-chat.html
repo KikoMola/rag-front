@@ -4,118 +4,178 @@
     </div>
 } @else if (!collection()) {
     <div class="flex flex-col items-center justify-center h-full text-center gap-4">
-        <h1 class="text-xl font-bold font-headline text-on-surface">Colección no encontrada</h1>
+        <h1 class="text-xl font-bold tracking-tight">Colección no encontrada</h1>
         <a appButton variant="secondary" routerLink="/collections">Volver a colecciones</a>
     </div>
 } @else {
-    <section class="flex flex-col h-full overflow-hidden">
+    <section class="flex flex-col h-full overflow-hidden bg-surface">
         <app-page-header
-            class="px-6 lg:px-10 pt-8 pb-2"
+            [tone]="tone(collectionId())"
+            bar
             [title]="'Chat con ' + collection()!.name"
-            subtitle="Las respuestas se basan solo en los documentos de esta colección."
             [crumbs]="[
                 { label: 'Colecciones', link: '/collections' },
                 { label: collection()!.name, link: ['/collections', collectionId()] },
-                { label: 'Chat' },
             ]"
         />
 
-        <!-- Messages -->
-        <div #messagesContainer class="flex-1 overflow-y-auto [scrollbar-gutter:stable] px-6 lg:px-10 py-6">
-            @if (!hasMessages()) {
-                <div class="flex flex-col items-center justify-center min-h-full text-center max-w-xl mx-auto py-6">
-                    <div class="w-16 h-16 rounded-full bg-surface-container-low flex items-center justify-center mb-5">
-                        <svg [lucideIcon]="LucideSparkles" class="size-8 text-primary"></svg>
-                    </div>
-                    <h2 class="text-2xl font-bold font-headline text-on-surface mb-2">Pregunta a tus documentos</h2>
-                    <p class="text-on-surface-variant text-sm leading-relaxed mb-6">
-                        El sistema buscará en los {{ collection()!.document_count }} documentos de
-                        <span class="font-semibold text-on-surface">{{ collection()!.name }}</span>
-                        y citará los fragmentos que use.
-                    </p>
+        <div class="flex min-h-0 flex-1">
+            <div class="flex min-w-0 flex-1 flex-col">
+                <!-- Messages -->
+                <div
+                    #messagesContainer
+                    class="flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges] px-5 lg:px-8 py-8"
+                >
+                    @if (!hasMessages()) {
+                        <div class="flex flex-col justify-end min-h-full max-w-3xl mx-auto">
+                            <h2
+                                class="font-display text-5xl sm:text-6xl font-extrabold leading-[0.95] tracking-[-0.035em] text-balance"
+                            >
+                                Pregunta a tus documentos
+                            </h2>
+                            <p class="mt-4 mb-8 max-w-prose text-lg text-on-surface-variant text-pretty">
+                                Cada respuesta sale solo de los documentos de
+                                <span class="font-semibold text-on-surface">{{ collection()!.name }}</span>, y al final
+                                tienes los fragmentos que ha usado para que lo compruebes.
+                            </p>
 
-                    @if (collection()!.document_count === 0) {
-                        <p class="text-sm text-on-surface-variant mb-4">Esta colección todavía no tiene documentos.</p>
-                        <a appButton variant="secondary" [routerLink]="['/collections', collectionId()]">
-                            Añadir documentos
-                        </a>
-                    } @else if (suggestions() === null) {
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full animate-pulse" aria-hidden="true">
-                            @for (_ of [1, 2, 3, 4]; track $index) {
-                                <div class="h-16 rounded-xl bg-surface-container-lowest"></div>
-                            }
-                        </div>
-                        <p class="text-xs text-on-surface-variant mt-3">Preparando preguntas sobre tus documentos…</p>
-                    } @else {
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
-                            @if (suggestions()!.length) {
-                                @for (question of suggestions(); track question) {
-                                    <button
-                                        (click)="inputValue.set(question)"
-                                        class="text-left p-4 bg-surface-container-lowest rounded-xl text-sm text-on-surface hover:bg-surface-bright ring-1 ring-outline-variant/30 hover:ring-primary/30 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-surface-tint"
-                                    >
-                                        {{ question }}
-                                    </button>
-                                }
-                            } @else {
-                                <button
-                                    (click)="inputValue.set('¿Cuáles son los puntos clave de estos documentos?')"
-                                    class="text-left p-4 bg-surface-container-lowest rounded-xl text-sm text-on-surface-variant hover:bg-surface-bright ring-1 ring-outline-variant/30 hover:ring-primary/30 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-surface-tint"
+                            @if (collection()!.document_count === 0) {
+                                <p class="text-on-surface-variant mb-4">Esta colección todavía no tiene documentos.</p>
+                                <a
+                                    appButton
+                                    variant="secondary"
+                                    class="self-start"
+                                    [routerLink]="['/collections', collectionId()]"
                                 >
-                                    <span class="text-primary font-semibold">Resumen →</span><br />
-                                    ¿Cuáles son los puntos clave?
-                                </button>
-                                <button
-                                    (click)="
-                                        inputValue.set(
-                                            '¿Qué conclusiones se pueden extraer de la información disponible?'
-                                        )
-                                    "
-                                    class="text-left p-4 bg-surface-container-lowest rounded-xl text-sm text-on-surface-variant hover:bg-surface-bright ring-1 ring-outline-variant/30 hover:ring-primary/30 transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-surface-tint"
+                                    Añadir documentos
+                                </a>
+                            } @else if (suggestions() === null) {
+                                <p class="text-sm text-on-surface-variant mb-3">
+                                    Preparando preguntas sobre tus documentos…
+                                </p>
+                                <div
+                                    class="divide-y divide-outline-variant border-t border-outline-variant animate-pulse"
+                                    aria-hidden="true"
                                 >
-                                    <span class="text-primary font-semibold">Análisis →</span><br />
-                                    ¿Qué conclusiones hay?
-                                </button>
-                            }
-                        </div>
-                    }
-                </div>
-            } @else {
-                <div class="flex flex-col gap-6 max-w-4xl mx-auto">
-                    @for (msg of messages(); track $index) {
-                        @if (msg.role === 'user') {
-                            <div class="flex flex-col items-end gap-1.5">
-                                <div class="bg-primary text-on-primary px-5 py-4 rounded-2xl rounded-tr-none max-w-2xl">
-                                    <p class="text-base leading-relaxed whitespace-pre-wrap">{{ msg.content }}</p>
+                                    @for (width of ['60%', '72%', '54%', '66%']; track $index) {
+                                        <div class="py-4.5">
+                                            <div
+                                                class="h-3 rounded bg-surface-container-high"
+                                                [style.width]="width"
+                                            ></div>
+                                        </div>
+                                    }
                                 </div>
-                                <span class="text-xs text-on-surface-variant">Tú · {{ formatTime(msg.timestamp) }}</span>
-                            </div>
-                        } @else {
-                            <app-assistant-message
-                                [content]="msg.content"
-                                [thinking]="msg.thinking"
-                                [thinkingSeconds]="msg.thinkingSeconds"
-                                [thinkingOpen]="isThinkingExpanded($index)"
-                                (toggleThinking)="toggleThinking($index)"
-                                [streaming]="!!msg.streaming"
-                                [sources]="msg.sources ?? []"
-                                [time]="formatTime(msg.timestamp)"
-                            />
-                        }
+                            } @else {
+                                <div class="flex flex-col items-start gap-2.5">
+                                    @if (suggestions()!.length) {
+                                        @for (question of suggestions(); track question) {
+                                            <button (click)="inputValue.set(question)" class="suggestion">
+                                                {{ question }}
+                                                <svg
+                                                    [lucideIcon]="LucideArrowDown"
+                                                    class="size-4 shrink-0 text-on-surface-variant"
+                                                ></svg>
+                                            </button>
+                                        }
+                                    } @else {
+                                        <button
+                                            (click)="
+                                                inputValue.set('¿Cuáles son los puntos clave de estos documentos?')
+                                            "
+                                            class="suggestion"
+                                        >
+                                            <span
+                                                ><span class="block text-sm text-on-surface-variant">Resumen</span
+                                                >¿Cuáles son los puntos clave?</span
+                                            >
+                                            <svg
+                                                [lucideIcon]="LucideArrowDown"
+                                                class="size-4 shrink-0 text-on-surface-variant"
+                                            ></svg>
+                                        </button>
+                                        <button
+                                            (click)="
+                                                inputValue.set(
+                                                    '¿Qué conclusiones se pueden extraer de la información disponible?'
+                                                )
+                                            "
+                                            class="suggestion"
+                                        >
+                                            <span
+                                                ><span class="block text-sm text-on-surface-variant">Análisis</span>¿Qué
+                                                conclusiones hay?</span
+                                            >
+                                            <svg
+                                                [lucideIcon]="LucideArrowDown"
+                                                class="size-4 shrink-0 text-on-surface-variant"
+                                            ></svg>
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    } @else {
+                        <div class="flex flex-col gap-10 max-w-3xl mx-auto">
+                            @for (msg of messages(); track $index) {
+                                @if (msg.role === 'user') {
+                                    <div class="flex flex-col items-end gap-1.5">
+                                        <div
+                                            class="bg-page text-on-page px-6 py-4 rounded-3xl rounded-br-none max-w-[88%]"
+                                        >
+                                            <p
+                                                class="text-xl font-semibold leading-snug whitespace-pre-wrap wrap-anywhere"
+                                            >
+                                                {{ msg.content }}
+                                            </p>
+                                        </div>
+                                        <span class="text-xs text-on-surface-variant"
+                                            >Tú · {{ formatTime(msg.timestamp) }}</span
+                                        >
+                                    </div>
+                                } @else {
+                                    <app-assistant-message
+                                        [content]="msg.content"
+                                        [thinking]="msg.thinking"
+                                        [thinkingSeconds]="msg.thinkingSeconds"
+                                        [thinkingOpen]="isThinkingExpanded($index)"
+                                        (toggleThinking)="toggleThinking($index)"
+                                        [streaming]="!!msg.streaming"
+                                        [sources]="msg.sources ?? []"
+                                        [time]="formatTime(msg.timestamp)"
+                                        [sourcesInPane]="wide()"
+                                        [activeSource]="paneIndex() === $index ? activeSource() : null"
+                                        (sourceSelected)="openSource($index, $event)"
+                                    />
+                                }
+                            }
+                        </div>
                     }
                 </div>
+
+                <!-- Input -->
+                <app-chat-composer
+                    class="px-5 lg:px-8 pb-4"
+                    [(value)]="inputValue"
+                    [streaming]="streaming()"
+                    placeholder="Pregunta sobre los documentos de esta colección..."
+                    label="Pregunta"
+                    (send)="sendMessage()"
+                    (stop)="stopStream()"
+                >
+                    <p composerTools class="self-center px-2 text-sm text-on-surface-variant truncate">
+                        Busca en {{ collection()!.document_count }}
+                        {{ collection()!.document_count === 1 ? 'documento' : 'documentos' }}
+                    </p>
+                </app-chat-composer>
+            </div>
+
+            <!-- La página citada, siempre a la vista en pantallas anchas -->
+            @if (wide()) {
+                <aside class="w-[clamp(24rem,34vw,34rem)] shrink-0 bg-page-wash p-8 pt-6">
+                    <app-source-pane class="h-full" [sources]="paneSources()" [(active)]="activeSource" />
+                </aside>
             }
         </div>
-
-        <!-- Input -->
-        <app-chat-composer
-            class="px-6 pt-4 pb-6 bg-linear-to-t from-surface-container-low via-surface-container-low to-transparent"
-            [(value)]="inputValue"
-            [streaming]="streaming()"
-            placeholder="Pregunta sobre los documentos de esta colección..."
-            label="Pregunta"
-            (send)="sendMessage()"
-            (stop)="stopStream()"
-        />
     </section>
 }
