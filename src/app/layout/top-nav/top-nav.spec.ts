@@ -2,17 +2,17 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { RouterModule } from '@angular/router';
-import { Sidebar } from './sidebar';
+import { TopNav } from './top-nav';
 import { ThemeService } from '../../core/services/theme.service';
 
 const DASHBOARD_URL = 'http://localhost:8000/api/dashboard';
 
-describe('Sidebar', () => {
+describe('TopNav', () => {
     let httpTesting: HttpTestingController;
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [Sidebar, RouterModule.forRoot([])],
+            imports: [TopNav, RouterModule.forRoot([])],
             providers: [provideHttpClient(), provideHttpClientTesting()],
         }).compileComponents();
         httpTesting = TestBed.inject(HttpTestingController);
@@ -21,13 +21,17 @@ describe('Sidebar', () => {
     afterEach(() => httpTesting.verify());
 
     function create(models: string[] | 'error' = ['google/gemma-4-26b-a4b', 'inkling-2-mini']) {
-        const fixture = TestBed.createComponent(Sidebar);
+        const fixture = TestBed.createComponent(TopNav);
         fixture.detectChanges();
         const req = httpTesting.expectOne(DASHBOARD_URL);
         if (models === 'error') {
             req.error(new ProgressEvent('error'));
         } else {
-            req.flush({ stats: { total_documents: 0, total_collections: 0, models }, recent_documents: [], recent_collections: [] });
+            req.flush({
+                stats: { total_documents: 0, total_collections: 0, models },
+                recent_documents: [],
+                recent_collections: [],
+            });
         }
         fixture.detectChanges();
         return fixture;
@@ -39,12 +43,12 @@ describe('Sidebar', () => {
         expect(items.map((i) => i.label)).toEqual(['Inicio', 'Chat', 'Colecciones', 'OCR', 'Audio', 'Transcripción']);
     });
 
-    it('should render the navigation links grouped by task', () => {
+    it('should render one divider per section', () => {
         const fixture = create();
         const el: HTMLElement = fixture.nativeElement;
         expect(el.querySelectorAll('nav a')).toHaveLength(6);
-        expect(el.textContent).toContain('Trabajar');
-        expect(el.textContent).toContain('Herramientas');
+        const tones = [...el.querySelectorAll<HTMLElement>('nav a')].map((a) => a.dataset['tone']);
+        expect(new Set(tones).size).toBe(6);
     });
 
     it('should render the brand', () => {

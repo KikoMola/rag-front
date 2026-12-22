@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 @Component({
     selector: 'app-wordmark',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'inline-block text-xl font-extrabold tracking-tight text-on-surface whitespace-nowrap' },
+    host: { class: 'inline-block font-display text-2xl font-extrabold tracking-[-0.03em] whitespace-nowrap' },
     template: `<span class="stroke">RAG</span> Chat`,
     styles: `
         .stroke {
@@ -12,7 +12,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
             isolation: isolate;
             padding-inline: 0.22em;
             margin-left: -0.05em;
-            color: var(--color-on-mark);
+            color: var(--tone-ink);
         }
 
         .stroke::before {
@@ -20,7 +20,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
             position: absolute;
             inset: 0.12em 0 0.06em;
             z-index: -1;
-            background: var(--color-mark);
+            background: var(--tone-yellow);
             clip-path: polygon(0 14%, 97% 0, 100% 84%, 3% 100%);
         }
     `,

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input } from '@angular/core';
+import type { Tone } from './tone';
 
 /** Hojas que asoman de la carpeta: pocas, pero distinguen una vacía de una llena. */
 export function visibleSheets(count: number): number {
@@ -9,44 +10,52 @@ export function visibleSheets(count: number): number {
     return 4;
 }
 
-/** Carpeta de una colección. Asoman más hojas cuantos más documentos tiene; vacía, va a trazos. */
+/** Inclinación, desplazamiento y altura de cada hoja, de atrás hacia delante. */
+const SHEETS = [
+    { rotate: 2.2, left: 9, top: 0 },
+    { rotate: -1.8, left: 5, top: 0.7 },
+    { rotate: 1.1, left: 11, top: 1.5 },
+    { rotate: -0.7, left: 6, top: 2.2 },
+];
+
+/**
+ * Carpeta de una colección, con su color. Asoman más hojas cuantos más documentos
+ * tiene; vacía, va a trazos. Lo que se proyecte se escribe en la tapa.
+ *
+ * `icon` la reduce a un dibujo pequeño para listas.
+ */
 @Component({
     selector: 'app-folder',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'block shrink-0', 'aria-hidden': 'true' },
+    host: {
+        '[attr.data-tone]': 'tone()',
+        '[class]': "icon() ? 'icon' : 'full'",
+        '[class.empty]': 'count() <= 0',
+        '[attr.aria-hidden]': "icon() ? 'true' : null",
+    },
     template: `
-        <svg viewBox="0 0 48 44" class="size-full" fill="none">
-            @for (sheet of sheets(); track sheet) {
-                <rect
-                    [attr.x]="5 + sheet * 1.5"
-                    [attr.y]="13 - sheet * 4"
-                    [attr.width]="38 - sheet * 3"
-                    height="26"
-                    rx="2"
-                    class="fill-surface-container-high stroke-outline"
-                />
-            }
-            @if (count() > 0) {
-                <path
-                    d="M1 21a3 3 0 0 1 3-3h13l3.5 3.5H44a3 3 0 0 1 3 3V40a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3Z"
-                    class="fill-primary"
-                />
-            } @else {
-                <path
-                    d="M1 13a3 3 0 0 1 3-3h13l3.5 3.5H44a3 3 0 0 1 3 3V40a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3Z"
-                    class="stroke-outline"
-                    stroke-width="1.5"
-                    stroke-dasharray="4 3"
-                />
-            }
-        </svg>
+        <span class="back" aria-hidden="true"></span>
+        @for (sheet of sheets(); track $index) {
+            <span
+                class="paper"
+                aria-hidden="true"
+                [style.--rotate]="sheet.rotate + 'deg'"
+                [style.--left]="sheet.left + '%'"
+                [style.--top]="sheet.top"
+                [style.--lift]="sheets().length - $index"
+            ></span>
+        }
+        <div class="front"><ng-content /></div>
     `,
+    styleUrl: './folder.css',
 })
 export class Folder {
     readonly count = input.required<number>();
+    readonly tone = input.required<Tone>();
+    readonly icon = input(false, { transform: booleanAttribute });
 
-    /** De atrás hacia delante, para que cada hoja tape a la anterior. */
-    protected readonly sheets = computed(() =>
-        Array.from({ length: visibleSheets(this.count()) }, (_, i) => i).reverse(),
-    );
+    protected readonly sheets = computed(() => {
+        const visible = visibleSheets(this.count());
+        return visible ? SHEETS.slice(-visible) : [];
+    });
 }

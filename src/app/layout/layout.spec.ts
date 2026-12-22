@@ -17,10 +17,10 @@ describe('Layout', () => {
         expect(fixture.componentInstance).toBeTruthy();
     });
 
-    it('should render sidebar', () => {
+    it('should render the top navigation', () => {
         const fixture = TestBed.createComponent(Layout);
         fixture.detectChanges();
-        expect(fixture.nativeElement.querySelector('app-sidebar')).toBeTruthy();
+        expect(fixture.nativeElement.querySelector('app-top-nav')).toBeTruthy();
     });
 
     it('should render router-outlet', () => {

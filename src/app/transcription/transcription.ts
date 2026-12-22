@@ -60,6 +60,7 @@ const ACCEPTED_EXTENSIONS = [
         Status,
     ],
     templateUrl: './transcription.html',
+    styleUrl: './transcription.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'block min-h-full relative',
@@ -224,6 +225,13 @@ export class TranscriptionPage {
     formatBytes(bytes: number): string {
         const mb = bytes / 1024 ** 2;
         return mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toFixed(1)} MB`;
+    }
+
+    /** Ancho de la tira respecto a la grabación más larga, con un mínimo para que quepa la duración. */
+    protected filmWidth(item: TranscriptionListItem): number {
+        const longest = Math.max(...this.items().map((i) => i.duration_seconds ?? 0));
+        if (!longest || !item.duration_seconds) return 30;
+        return Math.max(12, (item.duration_seconds / longest) * 100);
     }
 
     formatDuration(seconds: number): string {

@@ -1,6 +1,6 @@
 <!-- Left: Conversation History (columna en pantallas anchas) -->
 <aside
-    class="hidden lg:flex w-72 flex-col border-r border-outline-variant overflow-hidden shrink-0"
+    class="hidden lg:flex w-80 flex-col overflow-hidden shrink-0 bg-page-wash"
     aria-label="Historial de conversaciones"
 >
     <ng-container *ngTemplateOutlet="historyPanel; context: { $implicit: null, where: 'aside' }" />
@@ -8,15 +8,15 @@
 
 <!-- Contenido del historial, compartido por la columna y el panel del móvil -->
 <ng-template #historyPanel let-close let-where="where">
-    <div class="px-4 pt-4 pb-3 flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
+    <div class="flex flex-col gap-4 pb-3">
+        <div class="band flex min-h-20 items-center justify-between gap-2 px-5">
             <h2 class="section-title">Historial</h2>
             <button appButton variant="secondary" size="sm" (click)="newConversation(); close?.()">
                 <svg [lucideIcon]="LucideMessageSquarePlus" class="size-4"></svg>
                 Nueva
             </button>
         </div>
-        <div class="relative">
+        <div class="relative mx-4">
             <svg
                 [lucideIcon]="LucideSearch"
                 class="absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none"
@@ -93,12 +93,12 @@
     <li class="group relative flex items-center" [class.pl-4]="fork">
         <button
             (click)="selectConversation(conv); close?.()"
-            class="w-full text-left pl-3 pr-10 py-2 rounded-lg transition-colors cursor-pointer outline-none hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-surface-tint"
-            [class.bg-primary-container]="conversationId() === conv.id"
+            class="w-full text-left pl-3 pr-10 py-2 rounded-lg transition-colors cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-surface-tint"
+            [class]="conversationId() === conv.id ? 'bg-page text-on-page!' : 'hover:bg-page/25'"
             [attr.aria-current]="conversationId() === conv.id ? 'true' : null"
         >
             <p
-                class="text-[0.9375rem] truncate flex items-center gap-1.5 text-on-surface"
+                class="text-[0.9375rem] truncate flex items-center gap-1.5"
                 [class.font-semibold]="conversationId() === conv.id"
             >
                 @if (fork) {
@@ -106,7 +106,9 @@
                 }
                 <span class="truncate">{{ conv.title }}</span>
             </p>
-            <p class="text-xs text-on-surface-variant mt-0.5">{{ formatDate(conv.updated_at) }}</p>
+            <p class="text-xs mt-0.5" [class.text-on-surface-variant]="conversationId() !== conv.id">
+                {{ formatDate(conv.updated_at) }}
+            </p>
         </button>
         <button
             appButton
@@ -124,8 +126,8 @@
 </ng-template>
 
 <!-- Right: Main Chat -->
-<section class="flex-1 flex flex-col overflow-hidden min-w-0">
-    <app-page-header bar [title]="currentTitle()" subtitle="Chat general, sin consultar tus documentos.">
+<section class="flex-1 flex flex-col overflow-hidden min-w-0 bg-surface">
+    <app-page-header tone="pink" bar [title]="currentTitle()" subtitle="Chat general, sin consultar tus documentos.">
         <button
             pageActions
             appButton
@@ -181,37 +183,35 @@
     <div #messagesContainer class="flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges] px-5 lg:px-8 py-8">
         @if (!hasMessages()) {
             <div class="flex flex-col justify-end min-h-full max-w-3xl mx-auto">
-                <h2 class="text-3xl font-bold tracking-tight text-balance">¿En qué puedo ayudarte?</h2>
-                <p class="mt-2 mb-6 max-w-prose text-on-surface-variant text-pretty">
+                <h2
+                    class="font-display text-5xl sm:text-6xl font-extrabold leading-[0.95] tracking-[-0.035em] text-balance"
+                >
+                    ¿En qué puedo ayudarte?
+                </h2>
+                <p class="mt-4 mb-8 max-w-prose text-lg text-on-surface-variant text-pretty">
                     Elige abajo cómo quieres que responda: rápido, razonando antes o centrado en código. Para preguntar
                     a tus documentos, abre una colección.
                 </p>
-                <div class="divide-y divide-outline-variant border-t border-outline-variant">
-                    <button
-                        (click)="inputValue.set('¿Qué puedes hacer por mí?')"
-                        class="flex w-full items-center justify-between gap-4 py-3.5 text-left text-on-surface hover:text-primary transition-colors cursor-pointer rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-surface-tint"
-                    >
+                <div class="flex flex-col items-start gap-2.5">
+                    <button (click)="inputValue.set('¿Qué puedes hacer por mí?')" class="suggestion">
                         ¿Qué puedes hacer por mí?
-                        <svg [lucideIcon]="LucideArrowDown" class="size-4 shrink-0 text-on-surface-variant"></svg>
+                        <svg [lucideIcon]="LucideArrowDown" class="size-5 shrink-0"></svg>
                     </button>
-                    <button
-                        (click)="inputValue.set('Explícame cómo funciona este sistema')"
-                        class="flex w-full items-center justify-between gap-4 py-3.5 text-left text-on-surface hover:text-primary transition-colors cursor-pointer rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-surface-tint"
-                    >
+                    <button (click)="inputValue.set('Explícame cómo funciona este sistema')" class="suggestion">
                         ¿Cómo funciona este sistema?
-                        <svg [lucideIcon]="LucideArrowDown" class="size-4 shrink-0 text-on-surface-variant"></svg>
+                        <svg [lucideIcon]="LucideArrowDown" class="size-5 shrink-0"></svg>
                     </button>
                 </div>
             </div>
         } @else {
-            <div class="flex flex-col gap-8 max-w-3xl mx-auto">
+            <div class="flex flex-col gap-10 max-w-3xl mx-auto">
                 @for (msg of messages(); track $index) {
                     @if (msg.role === 'user') {
                         <div class="flex flex-col items-end gap-1.5">
-                            <div
-                                class="bg-primary-container text-on-primary-container px-4 py-3 rounded-xl max-w-[85%]"
-                            >
-                                <p class="leading-relaxed whitespace-pre-wrap wrap-anywhere">{{ msg.content }}</p>
+                            <div class="bg-page text-on-page px-6 py-4 rounded-3xl rounded-br-none max-w-[88%]">
+                                <p class="text-xl font-semibold leading-snug whitespace-pre-wrap wrap-anywhere">
+                                    {{ msg.content }}
+                                </p>
                             </div>
                             <div class="flex items-center gap-1">
                                 @if (msg.messageId) {

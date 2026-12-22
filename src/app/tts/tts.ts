@@ -45,6 +45,7 @@ import { AudioPlayerService } from '../core/services/audio-player.service';
 import { TtsService } from '../core/services/tts.service';
 import type { TtsAudioListItem, TtsVoice } from '../core/models/tts-audio.model';
 import { AppButton } from '../shared/ui/button';
+import { Cassette } from '../shared/ui/cassette';
 import { EmptyState } from '../shared/ui/empty-state';
 import { PageHeader } from '../shared/ui/page-header';
 import { AppSelect } from '../shared/ui/select';
@@ -73,6 +74,7 @@ interface ProgressSample {
 @Component({
     selector: 'app-tts',
     imports: [
+        Cassette,
         ReactiveFormsModule,
         AppSelect,
         LucideDynamicIcon,
@@ -220,6 +222,12 @@ export class Tts implements OnInit {
 
     isPlaying(audio: TtsAudioListItem): boolean {
         return this.player.isCurrent(audio.id) && this.player.playing();
+    }
+
+    /** Cinta que ya ha pasado a la segunda bobina: lo generado o, si está listo, lo escuchado. */
+    tapeProgress(audio: TtsAudioListItem): number {
+        if (audio.status === 'processing') return audio.progress;
+        return this.player.isCurrent(audio.id) ? this.player.progress() : 0;
     }
 
     /** Abre la confirmación de borrado desde el menú de acciones. */

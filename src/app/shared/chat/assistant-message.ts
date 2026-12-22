@@ -68,13 +68,16 @@ import type { Source } from '../../core/models/conversation.model';
 
         @if (sources().length) {
             <div class="w-full" aria-label="Fuentes consultadas" role="group">
-                <p class="text-sm font-semibold text-on-surface mb-1">Fuentes</p>
+                <p class="font-display text-xl font-extrabold text-on-surface mb-1.5">Fuentes</p>
                 @for (source of sources(); track source.filename + source.chunk_index; let i = $index) {
                     <button
                         type="button"
                         [ngpPopoverTrigger]="sourcePopover"
+                        [ngpPopoverTriggerDisabled]="sourcesInPane()"
+                        (click)="sourceSelected.emit(i)"
+                        [attr.aria-pressed]="sourcesInPane() ? activeSource() === i : null"
                         ngpPopoverTriggerPlacement="top-start"
-                        class="group flex w-full items-center gap-2.5 px-2 -mx-2 min-h-9 rounded-md text-left text-sm hover:bg-surface-container-low data-[open]:bg-surface-container-low cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-surface-tint"
+                        class="group flex w-full items-center gap-2.5 px-2 -mx-2 min-h-10 rounded-md text-left text-[0.9375rem] hover:bg-page/25 data-[open]:bg-page/25 aria-pressed:bg-page/25 cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-surface-tint"
                     >
                         <span class="source-number">{{ i + 1 }}</span>
                         <span class="shrink-0 max-w-[60%] truncate font-medium text-on-surface">{{
@@ -121,8 +124,12 @@ export class AssistantMessage {
     readonly streaming = input(false);
     readonly sources = input<Source[]>([]);
     readonly time = input('');
+    /** Las fuentes se ven en un panel aparte (SourcePane) en vez de en una ventana emergente. */
+    readonly sourcesInPane = input(false);
+    readonly activeSource = input<number | null>(null);
 
     readonly toggleThinking = output<void>();
+    readonly sourceSelected = output<number>();
 
     /** El modelo sigue pensando y aún no ha escrito la respuesta. */
     protected thinkingInProgress(): boolean {

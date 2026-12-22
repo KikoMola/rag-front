@@ -3,7 +3,6 @@ import {
     Component,
     OnInit,
     booleanAttribute,
-    computed,
     inject,
     input,
     output,
@@ -26,30 +25,30 @@ import { NgpSwitch, NgpSwitchThumb } from 'ng-primitives/switch';
 import { NgpTooltipTrigger } from 'ng-primitives/tooltip';
 import { SystemStatusService } from '../../core/services/system-status.service';
 import { ThemeService } from '../../core/services/theme.service';
+import type { Tone } from '../../shared/ui/tone';
 import { Wordmark } from '../../shared/ui/wordmark';
-
-type NavGroup = 'main' | 'work' | 'tools';
 
 interface NavItem {
     label: string;
     icon: LucideIconInput;
     route: string;
-    group: NavGroup;
+    tone: Tone;
 }
 
-const GROUP_LABELS: Record<NavGroup, string | null> = { main: null, work: 'Trabajar', tools: 'Herramientas' };
-
+/** Menú principal: los separadores del archivador. El de la página abierta se funde con ella. */
 @Component({
-    selector: 'app-sidebar',
+    selector: 'app-top-nav',
     imports: [RouterLink, RouterLinkActive, LucideDynamicIcon, NgpSwitch, NgpSwitchThumb, NgpTooltipTrigger, Wordmark],
-    templateUrl: './sidebar.html',
+    templateUrl: './top-nav.html',
+    styleUrl: './top-nav.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { class: 'block' },
 })
-export class Sidebar implements OnInit {
+export class TopNav implements OnInit {
     protected readonly LucideMoon = LucideMoon;
     protected readonly LucideRefreshCw = LucideRefreshCw;
 
-    /** En el panel desplegable del móvil el menú ocupa todo su contenedor en vez de ir fijo. */
+    /** En el móvil los separadores se apilan a todo el ancho en vez de ir en fila. */
     readonly drawer = input(false, { transform: booleanAttribute });
     /** Se emite al pulsar un enlace, para cerrar el panel en el móvil. */
     readonly navigated = output<void>();
@@ -58,23 +57,16 @@ export class Sidebar implements OnInit {
     protected readonly status = inject(SystemStatusService);
 
     protected readonly navItems = signal<NavItem[]>([
-        { label: 'Inicio', icon: LucideHouse, route: '/', group: 'main' },
-        { label: 'Chat', icon: LucideMessageSquare, route: '/chat', group: 'work' },
-        { label: 'Colecciones', icon: LucideFolderOpen, route: '/collections', group: 'work' },
-        { label: 'OCR', icon: LucideScanText, route: '/ocr', group: 'tools' },
-        { label: 'Audio', icon: LucideHeadphones, route: '/tts', group: 'tools' },
-        { label: 'Transcripción', icon: LucideVideo, route: '/transcription', group: 'tools' },
+        { label: 'Inicio', icon: LucideHouse, route: '/', tone: 'blue' },
+        { label: 'Chat', icon: LucideMessageSquare, route: '/chat', tone: 'pink' },
+        { label: 'Colecciones', icon: LucideFolderOpen, route: '/collections', tone: 'yellow' },
+        { label: 'OCR', icon: LucideScanText, route: '/ocr', tone: 'green' },
+        { label: 'Audio', icon: LucideHeadphones, route: '/tts', tone: 'orange' },
+        { label: 'Transcripción', icon: LucideVideo, route: '/transcription', tone: 'lilac' },
     ]);
 
-    protected readonly groups = computed(() =>
-        (Object.keys(GROUP_LABELS) as NavGroup[]).map((group) => ({
-            label: GROUP_LABELS[group],
-            items: this.navItems().filter((item) => item.group === group),
-        })),
-    );
-
     ngOnInit(): void {
-        // El menú del móvil reutiliza el estado que ya comprobó el menú fijo
+        // El menú del móvil reutiliza el estado que ya comprobó la barra
         if (!this.drawer() || this.status.state() === 'offline') {
             this.status.check();
         }

@@ -18,19 +18,19 @@ let nextId = 0;
     template: `
         <div class="max-w-3xl mx-auto w-full">
             <div
-                class="rounded-xl border border-outline bg-surface-container-lowest transition-colors focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
+                class="sheet rounded-2xl! border-2 border-on-surface transition-shadow focus-within:ring-3 focus-within:ring-page"
             >
                 <label [for]="inputId" class="sr-only">{{ label() }}</label>
                 <textarea
                     [id]="inputId"
-                    class="block w-full bg-transparent outline-none px-4 pt-3.5 pb-1 resize-none max-h-48 min-h-12 field-sizing-content text-on-surface placeholder:text-on-surface-variant"
+                    class="block w-full bg-transparent outline-none px-5 pt-4 pb-1 text-lg resize-none max-h-48 min-h-14 field-sizing-content text-on-surface placeholder:text-on-surface-variant"
                     [placeholder]="placeholder()"
                     rows="1"
                     [value]="value()"
                     (input)="value.set($any($event.target).value)"
                     (keydown)="onKeydown($event)"
                 ></textarea>
-                <div class="flex items-end justify-between gap-3 p-2">
+                <div class="flex items-end justify-between gap-3 p-2.5">
                     <div class="flex-1 min-w-0 flex"><ng-content select="[composerTools]" /></div>
                     @if (streaming()) {
                         <button

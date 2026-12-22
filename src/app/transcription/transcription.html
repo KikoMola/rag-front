@@ -1,17 +1,19 @@
+<app-page-header
+    tone="lilac"
+    title="Transcripción"
+    subtitle="Convierte lo que se dice en un vídeo o un audio en un archivo Markdown. También puedes arrastrarlo aquí."
+>
+    <button pageActions appButton (click)="triggerUpload()" [disabled]="uploadProgress() !== null">
+        <svg [lucideIcon]="LucideUpload" [size]="16"></svg>
+        Subir vídeo o audio
+    </button>
+</app-page-header>
+
 <div class="page">
-    <app-page-header
-        title="Transcripción"
-        subtitle="Convierte lo que se dice en un vídeo o un audio en un archivo Markdown. También puedes arrastrarlo aquí."
-    >
-        <button pageActions appButton (click)="triggerUpload()" [disabled]="uploadProgress() !== null">
-            <svg [lucideIcon]="LucideUpload" [size]="16"></svg>
-            Subir vídeo o audio
-        </button>
-    </app-page-header>
     <input #fileInput type="file" [accept]="accept" class="hidden" (change)="onFileSelected($event)" />
 
     @if (uploadProgress() !== null) {
-        <div class="rounded-xl border border-outline-variant p-5 flex items-center gap-4">
+        <div class="sheet p-5 flex items-center gap-4">
             <div class="flex-1 flex flex-col gap-2">
                 <p class="font-semibold">Subiendo archivo... {{ uploadProgress() }} %</p>
                 <progress
@@ -37,48 +39,40 @@
             title="Sin transcripciones"
             text="Sube una clase, una reunión o una nota de voz y descarga el texto cuando termine."
         >
-            <button appButton variant="secondary" (click)="triggerUpload()" [disabled]="uploadProgress() !== null">
+            <button appButton (click)="triggerUpload()" [disabled]="uploadProgress() !== null">
                 Elegir un archivo
             </button>
+            <div emptyArt class="film blank"></div>
         </app-empty-state>
     } @else {
-        <ul class="divide-y divide-outline-variant border-y border-outline-variant">
+        <ul class="flex flex-col gap-8">
             @for (item of items(); track item.id) {
-                <li class="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
-                    <div class="flex-1 min-w-52">
-                        <h3 class="font-semibold text-on-surface truncate" [title]="item.filename">
-                            {{ item.filename }}
-                        </h3>
-                        <p class="text-sm text-on-surface-variant">
-                            {{ formatBytes(item.size_bytes) }}
-                            @if (item.duration_seconds) {
-                                · {{ formatDuration(item.duration_seconds) }}
+                <li>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-3">
+                        <div class="flex-1 min-w-52">
+                            <h3
+                                class="font-display text-2xl font-extrabold leading-tight tracking-[-0.02em] truncate"
+                                [title]="item.filename"
+                            >
+                                {{ item.filename }}
+                            </h3>
+                            <p class="text-[0.9375rem] text-on-surface-variant">
+                                {{ formatBytes(item.size_bytes) }}
+                                @if (item.status === 'processing') {
+                                    · Transcribiendo... {{ item.progress }} %
+                                } @else if (item.status === 'pending') {
+                                    · En cola
+                                }
+                            </p>
+                            @if (item.status === 'error') {
+                                <app-status kind="error" class="mt-1">{{
+                                    item.error_message || 'Error al transcribir'
+                                }}</app-status>
                             }
-                        </p>
-                        @if (item.status === 'error') {
-                            <app-status kind="error" class="mt-1">{{
-                                item.error_message || 'Error al transcribir'
-                            }}</app-status>
-                        }
-                    </div>
-                    @switch (item.status) {
-                        @case ('pending') {
-                            <app-status kind="waiting">En cola</app-status>
-                        }
-                        @case ('processing') {
-                            <div class="w-full sm:w-64 max-sm:order-last flex flex-col gap-1.5">
-                                <p class="text-sm text-on-surface-variant">Transcribiendo... {{ item.progress }} %</p>
-                                <progress
-                                    class="progress"
-                                    max="100"
-                                    [value]="item.progress"
-                                    [attr.aria-label]="'Progreso de ' + item.filename"
-                                ></progress>
-                            </div>
-                        }
-                        @case ('done') {
-                            <div class="flex items-center gap-1 max-sm:order-last max-sm:basis-full">
-                                <button appButton variant="secondary" size="sm" (click)="download(item)">
+                        </div>
+                        <div class="flex items-center gap-1">
+                            @if (item.status === 'done') {
+                                <button appButton size="sm" (click)="download(item)">
                                     <svg [lucideIcon]="LucideDownload" [size]="14"></svg>
                                     Descargar .md
                                 </button>
@@ -91,19 +85,39 @@
                                 >
                                     <svg [lucideIcon]="LucideCopy" [size]="16"></svg>
                                 </button>
-                            </div>
-                        }
-                    }
-                    <button
-                        appButton
-                        variant="ghost-danger"
-                        size="icon-sm"
-                        (click)="pendingDelete.set(item)"
-                        [ngpDialogTrigger]="confirmDeleteDialog"
-                        aria-label="Eliminar transcripción"
+                            }
+                            <button
+                                appButton
+                                variant="ghost-danger"
+                                size="icon-sm"
+                                (click)="pendingDelete.set(item)"
+                                [ngpDialogTrigger]="confirmDeleteDialog"
+                                aria-label="Eliminar transcripción"
+                            >
+                                <svg [lucideIcon]="LucideTrash2" [size]="16"></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tira de película: mide en proporción a lo que dura -->
+                    <div
+                        class="film"
+                        [class.blank]="item.status === 'error' || item.status === 'pending'"
+                        [style.width.%]="filmWidth(item)"
+                        [attr.role]="item.status === 'processing' ? 'progressbar' : null"
+                        [attr.aria-label]="item.status === 'processing' ? 'Progreso de ' + item.filename : null"
+                        [attr.aria-valuenow]="item.status === 'processing' ? item.progress : null"
                     >
-                        <svg [lucideIcon]="LucideTrash2" [size]="16"></svg>
-                    </button>
+                        <div
+                            class="exposed"
+                            [style.width.%]="
+                                item.status === 'done' ? 100 : item.status === 'processing' ? item.progress : 0
+                            "
+                        ></div>
+                        @if (item.duration_seconds) {
+                            <span>{{ formatDuration(item.duration_seconds) }}</span>
+                        }
+                    </div>
                 </li>
             }
         </ul>

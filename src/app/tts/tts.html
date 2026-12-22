@@ -1,19 +1,18 @@
-<div class="page">
-    <app-page-header title="Audio">
-        <span pageSubtitle>
-            @if (audios().length) {
-                {{ audios().length }} {{ audios().length === 1 ? 'audio' : 'audios' }}, {{ totalMinutes() }} min en
-                total
-            } @else {
-                Convierte un documento o un texto en un MP3 para escucharlo.
-            }
-        </span>
-        <button pageActions appButton [ngpDialogTrigger]="createAudioDialog" (click)="openCreateForm()">
-            <svg [lucideIcon]="LucideCirclePlus" [size]="16"></svg>
-            Nuevo audio
-        </button>
-    </app-page-header>
+<app-page-header tone="orange" title="Audio">
+    <span pageSubtitle>
+        @if (audios().length) {
+            {{ audios().length }} {{ audios().length === 1 ? 'audio' : 'audios' }}, {{ totalMinutes() }} min en total
+        } @else {
+            Convierte un documento o un texto en un MP3 para escucharlo.
+        }
+    </span>
+    <button pageActions appButton [ngpDialogTrigger]="createAudioDialog" (click)="openCreateForm()">
+        <svg [lucideIcon]="LucideCirclePlus" [size]="16"></svg>
+        Nuevo audio
+    </button>
+</app-page-header>
 
+<div class="page">
     @if (loading()) {
         <div class="flex items-center justify-center py-24 text-on-surface-variant gap-3">
             <svg [lucideIcon]="LucideLoader" [size]="24" class="animate-spin text-primary"></svg>
@@ -27,128 +26,115 @@
             <button appButton [ngpDialogTrigger]="createAudioDialog" (click)="openCreateForm()">
                 Crear primer audio
             </button>
+            <app-cassette emptyArt blank>
+                <div cassetteLabel class="flex h-16 flex-col justify-evenly">
+                    <span class="block h-px bg-outline-variant"></span>
+                    <span class="block h-px bg-outline-variant"></span>
+                </div>
+            </app-cassette>
         </app-empty-state>
     } @else {
-        <section class="divide-y divide-outline-variant border-y border-outline-variant" aria-label="Audios">
+        <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" aria-label="Audios">
             @for (audio of audios(); track audio.id) {
-                <article class="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
-                    <!-- Reproducir / estado -->
-                    @if (audio.status === 'done') {
-                        <button
-                            appButton
-                            [variant]="player.isCurrent(audio.id) ? 'primary' : 'secondary'"
-                            size="round"
-                            (click)="play(audio)"
-                            [attr.aria-label]="(isPlaying(audio) ? 'Pausar ' : 'Reproducir ') + audio.title"
-                        >
-                            <svg [lucideIcon]="isPlaying(audio) ? LucidePause : LucidePlay" class="size-4"></svg>
-                        </button>
-                    } @else {
-                        <span
-                            class="size-10 shrink-0 rounded-full grid place-items-center bg-surface-container text-on-surface-variant"
-                            [class.!bg-error-container]="audio.status === 'error'"
-                            [class.!text-on-error-container]="audio.status === 'error'"
-                            aria-hidden="true"
-                        >
+                <article class="flex">
+                    <app-cassette
+                        class="w-full"
+                        [blank]="audio.status === 'pending' || audio.status === 'error'"
+                        [progress]="tapeProgress(audio)"
+                        [spinning]="audio.status === 'processing' || isPlaying(audio)"
+                    >
+                        <div cassetteLabel>
+                            <h3
+                                class="font-display text-2xl font-extrabold leading-[1.1] tracking-[-0.02em] line-clamp-2 min-h-[2.2em] text-pretty"
+                            >
+                                {{ audio.title }}
+                            </h3>
+                            <p class="mt-1 text-sm text-on-surface-variant truncate">
+                                {{ audio.source_name ?? 'Texto pegado' }} · {{ formatDate(audio.created_at) }}
+                            </p>
+                        </div>
+
+                        <div class="on-folder mt-auto flex min-h-12 items-center gap-3">
                             @switch (audio.status) {
-                                @case ('processing') {
-                                    <svg [lucideIcon]="LucideLoader" class="size-4 animate-spin"></svg>
+                                @case ('done') {
+                                    <button
+                                        appButton
+                                        size="round"
+                                        class="size-12!"
+                                        (click)="play(audio)"
+                                        [attr.aria-label]="(isPlaying(audio) ? 'Pausar ' : 'Reproducir ') + audio.title"
+                                    >
+                                        <svg
+                                            [lucideIcon]="isPlaying(audio) ? LucidePause : LucidePlay"
+                                            class="size-5"
+                                        ></svg>
+                                    </button>
+                                    <p class="flex-1 min-w-0 leading-tight">
+                                        <span class="block text-lg font-bold">{{
+                                            formatDuration(audio.duration_seconds)
+                                        }}</span>
+                                        <span class="block text-sm font-medium"
+                                            >{{ voiceName(audio.voice) }} · {{ audio.speed }}×</span
+                                        >
+                                    </p>
                                 }
-                                @case ('pending') {
-                                    <svg [lucideIcon]="LucideClock" class="size-4"></svg>
+                                @case ('error') {
+                                    <p class="flex-1 pl-1 text-sm font-medium text-error text-pretty">
+                                        {{ audio.error_message ?? 'No se pudo generar el audio.' }}
+                                    </p>
                                 }
                                 @default {
-                                    <svg [lucideIcon]="LucideAlertCircle" class="size-4"></svg>
+                                    <p
+                                        class="flex-1 min-w-0 pl-1 leading-tight"
+                                        role="progressbar"
+                                        aria-valuemin="0"
+                                        aria-valuemax="100"
+                                        [attr.aria-valuenow]="audio.progress"
+                                        [attr.aria-label]="'Progreso de ' + audio.title"
+                                    >
+                                        <span class="block text-lg font-bold">
+                                            @if (audio.status === 'pending') {
+                                                En cola
+                                            } @else {
+                                                Generando {{ audio.progress }}%
+                                            }
+                                        </span>
+                                        <span class="block text-sm font-medium">{{ remainingLabel(audio) }}</span>
+                                    </p>
                                 }
                             }
-                        </span>
-                    }
-
-                    <!-- Título y origen -->
-                    <div class="flex-1 min-w-48">
-                        <h3
-                            class="font-semibold text-on-surface truncate"
-                            [class.text-primary]="player.isCurrent(audio.id)"
-                        >
-                            {{ audio.title }}
-                        </h3>
-                        <p class="text-sm text-on-surface-variant truncate">
-                            {{ audio.source_name ?? 'Texto pegado' }} · {{ formatDate(audio.created_at) }}
-                        </p>
-                    </div>
-
-                    <!-- Detalle según el estado -->
-                    @switch (audio.status) {
-                        @case ('done') {
-                            <span
-                                class="text-sm text-on-surface-variant max-sm:order-last max-sm:basis-full max-sm:pl-14"
+                            <button
+                                appButton
+                                variant="ghost"
+                                size="icon-sm"
+                                [ngpMenuTrigger]="audioMenu"
+                                ngpMenuTriggerPlacement="bottom-end"
+                                [disabled]="deletingId() === audio.id"
+                                [attr.aria-label]="'Más acciones para ' + audio.title"
                             >
-                                {{ voiceName(audio.voice) }} · {{ audio.speed }}× ·
-                                {{ formatDuration(audio.duration_seconds) }}
-                            </span>
-                        }
-                        @case ('error') {
-                            <p class="text-sm text-error max-w-md max-sm:order-last max-sm:basis-full max-sm:pl-14">
-                                {{ audio.error_message ?? 'No se pudo generar el audio.' }}
-                            </p>
-                        }
-                        @default {
-                            <div class="flex flex-col gap-1.5 w-full sm:w-64 max-sm:order-last max-sm:pl-14">
-                                <div class="flex justify-between text-sm text-on-surface-variant">
-                                    <span>
-                                        @if (audio.status === 'pending') {
-                                            En cola
-                                        } @else {
-                                            Generando {{ audio.progress }}%
-                                        }
-                                    </span>
-                                    <span>{{ remainingLabel(audio) }}</span>
-                                </div>
-                                <div
-                                    class="progress"
-                                    role="progressbar"
-                                    aria-valuemin="0"
-                                    aria-valuemax="100"
-                                    [attr.aria-valuenow]="audio.progress"
-                                    [attr.aria-label]="'Progreso de ' + audio.title"
-                                >
-                                    <div [style.width.%]="audio.progress"></div>
-                                </div>
-                            </div>
-                        }
-                    }
-
-                    <!-- Acciones -->
-                    <button
-                        appButton
-                        variant="ghost"
-                        size="icon-sm"
-                        [ngpMenuTrigger]="audioMenu"
-                        ngpMenuTriggerPlacement="bottom-end"
-                        [disabled]="deletingId() === audio.id"
-                        [attr.aria-label]="'Más acciones para ' + audio.title"
-                    >
-                        @if (deletingId() === audio.id) {
-                            <svg [lucideIcon]="LucideLoader" class="size-4 animate-spin"></svg>
-                        } @else {
-                            <svg [lucideIcon]="LucideEllipsis" class="size-4"></svg>
-                        }
-                    </button>
-                    <ng-template #audioMenu>
-                        <div ngpMenu>
-                            @if (audio.status === 'done') {
-                                <a ngpMenuItem [href]="fileUrl(audio.id, true)">
-                                    <svg [lucideIcon]="LucideDownload" class="size-4"></svg>
-                                    Descargar MP3 · {{ formatBytes(audio.size_bytes) }}
-                                </a>
-                                <div class="menu-separator" role="separator"></div>
-                            }
-                            <button ngpMenuItem class="danger" (click)="askDelete(audio.id)">
-                                <svg [lucideIcon]="LucideTrash2" class="size-4"></svg>
-                                {{ audio.status === 'processing' ? 'Cancelar y eliminar' : 'Eliminar audio' }}
+                                @if (deletingId() === audio.id) {
+                                    <svg [lucideIcon]="LucideLoader" class="size-4 animate-spin"></svg>
+                                } @else {
+                                    <svg [lucideIcon]="LucideEllipsis" class="size-4"></svg>
+                                }
                             </button>
+                            <ng-template #audioMenu>
+                                <div ngpMenu>
+                                    @if (audio.status === 'done') {
+                                        <a ngpMenuItem [href]="fileUrl(audio.id, true)">
+                                            <svg [lucideIcon]="LucideDownload" class="size-4"></svg>
+                                            Descargar MP3 · {{ formatBytes(audio.size_bytes) }}
+                                        </a>
+                                        <div class="menu-separator" role="separator"></div>
+                                    }
+                                    <button ngpMenuItem class="danger" (click)="askDelete(audio.id)">
+                                        <svg [lucideIcon]="LucideTrash2" class="size-4"></svg>
+                                        {{ audio.status === 'processing' ? 'Cancelar y eliminar' : 'Eliminar audio' }}
+                                    </button>
+                                </div>
+                            </ng-template>
                         </div>
-                    </ng-template>
+                    </app-cassette>
                 </article>
             }
         </section>

@@ -10,12 +10,7 @@
         <a appButton variant="secondary" routerLink="/ocr">Volver al listado</a>
     </div>
 } @else {
-    <app-page-header
-        bar
-        class="max-sm:flex-col max-sm:items-start gap-y-3"
-        [title]="document()!.filename"
-        [crumbs]="[{ label: 'OCR', link: '/ocr' }]"
-    >
+    <app-page-header tone="green" bar [title]="document()!.filename" [crumbs]="[{ label: 'OCR', link: '/ocr' }]">
         <span pageSubtitle>
             <span class="uppercase">{{ document()!.format }}</span> · {{ formatBytes(document()!.size_bytes) }}
             @if (document()!.page_count > 1) {
@@ -84,7 +79,11 @@
                                     @if (addingTo() === collection.id) {
                                         <svg [lucideIcon]="LucideLoader" class="size-4 text-primary animate-spin"></svg>
                                     } @else {
-                                        <app-folder class="w-7 h-6.5" [count]="collection.document_count" />
+                                        <app-folder
+                                            icon
+                                            [count]="collection.document_count"
+                                            [tone]="tone(collection.id)"
+                                        />
                                     }
                                     <span class="flex-1 min-w-0">
                                         <span class="block font-semibold text-on-surface truncate">{{
@@ -106,11 +105,10 @@
 
     <div class="flex-1 min-h-0 flex flex-col lg:flex-row max-lg:overflow-y-auto">
         <!-- El original y su estado -->
-        <aside
-            class="shrink-0 flex lg:flex-col gap-4 p-5 lg:p-6 lg:w-72 lg:overflow-y-auto bg-surface-container-low max-lg:border-b lg:border-r border-outline-variant"
-        >
+        <aside class="shrink-0 flex lg:flex-col gap-4 p-5 lg:p-6 lg:w-[26rem] lg:overflow-y-auto lg:p-10 lg:pr-4">
             <div
-                class="shrink-0 w-24 lg:w-full overflow-hidden rounded-sm border border-outline-variant bg-surface-container-lowest"
+                class="relative shrink-0 w-28 lg:w-full overflow-hidden sheet rounded-sm! lg:-rotate-1"
+                [class.scan-light]="document()!.status === 'processing'"
             >
                 @if (document()!.thumbnail_b64) {
                     <img
@@ -156,7 +154,7 @@
             aria-label="Texto extraído"
         >
             @if (document()!.status === 'done') {
-                <div class="shrink-0 flex px-5 lg:px-10 pt-5">
+                <div class="shrink-0 flex justify-end px-5 lg:px-10 pt-5 lg:pt-6">
                     <div ngpTabList class="segmented">
                         <button ngpTabButton ngpTabButtonValue="preview">Vista previa</button>
                         <button ngpTabButton ngpTabButtonValue="markdown">Markdown</button>
@@ -164,41 +162,45 @@
                 </div>
             }
 
-            <div class="flex-1 lg:overflow-y-auto px-5 lg:px-10 py-8">
-                @switch (document()!.status) {
-                    @case ('done') {
-                        <div ngpTabPanel ngpTabPanelValue="preview">
-                            <div
-                                class="prose prose-document max-w-prose text-on-surface"
-                                [innerHTML]="document()!.markdown_content | markdown"
-                            ></div>
-                        </div>
-                        <div ngpTabPanel ngpTabPanelValue="markdown">
-                            <pre
-                                class="text-sm leading-relaxed font-mono whitespace-pre-wrap wrap-anywhere text-on-surface"
-                                >{{ document()!.markdown_content }}</pre>
-                        </div>
-                    }
-                    @case ('processing') {
-                        <h2 class="text-xl font-bold tracking-tight">Se está extrayendo el texto del documento</h2>
-                        <p class="mt-1 text-on-surface-variant">Aparecerá aquí en cuanto termine.</p>
-                        <div class="mt-8 flex max-w-prose flex-col gap-3.5 animate-pulse" aria-hidden="true">
-                            @for (width of ['92%', '100%', '96%', '58%', '88%', '100%', '40%']; track $index) {
-                                <div class="h-3 rounded bg-surface-container-high" [style.width]="width"></div>
+            <div class="flex-1 lg:overflow-y-auto px-5 lg:px-10 pt-4 pb-10">
+                <div class="sheet min-h-full px-6 py-8 sm:px-12 sm:py-12">
+                    @switch (document()!.status) {
+                        @case ('done') {
+                            <div ngpTabPanel ngpTabPanelValue="preview">
+                                <div
+                                    class="prose prose-document max-w-prose text-on-surface"
+                                    [innerHTML]="document()!.markdown_content | markdown"
+                                ></div>
+                            </div>
+                            <div ngpTabPanel ngpTabPanelValue="markdown">
+                                <pre
+                                    class="text-sm leading-relaxed font-mono whitespace-pre-wrap wrap-anywhere text-on-surface"
+                                    >{{ document()!.markdown_content }}</pre>
+                            </div>
+                        }
+                        @case ('processing') {
+                            <h2 class="section-title">Se está extrayendo el texto del documento</h2>
+                            <p class="mt-1 text-on-surface-variant">Aparecerá aquí en cuanto termine.</p>
+                            <div class="mt-8 flex max-w-prose flex-col gap-3.5 animate-pulse" aria-hidden="true">
+                                @for (width of ['92%', '100%', '96%', '58%', '88%', '100%', '40%']; track $index) {
+                                    <div class="h-3 rounded bg-surface-container-high" [style.width]="width"></div>
+                                }
+                            </div>
+                        }
+                        @case ('pending') {
+                            <h2 class="section-title">En cola</h2>
+                            <p class="mt-1 text-on-surface-variant">
+                                Empezará cuando terminen los documentos anteriores.
+                            </p>
+                        }
+                        @case ('error') {
+                            <h2 class="section-title">El OCR ha fallado</h2>
+                            @if (document()!.error_message) {
+                                <p class="mt-1 text-on-surface-variant">{{ document()!.error_message }}</p>
                             }
-                        </div>
-                    }
-                    @case ('pending') {
-                        <h2 class="text-xl font-bold tracking-tight">En cola</h2>
-                        <p class="mt-1 text-on-surface-variant">Empezará cuando terminen los documentos anteriores.</p>
-                    }
-                    @case ('error') {
-                        <h2 class="text-xl font-bold tracking-tight">El OCR ha fallado</h2>
-                        @if (document()!.error_message) {
-                            <p class="mt-1 text-on-surface-variant">{{ document()!.error_message }}</p>
                         }
                     }
-                }
+                </div>
             </div>
         </section>
     </div>

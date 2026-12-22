@@ -49,6 +49,7 @@ import type { Collection } from '../core/models/collection.model';
 import { AppButton } from '../shared/ui/button';
 import { EmptyState } from '../shared/ui/empty-state';
 import { Folder } from '../shared/ui/folder';
+import { collectionTone } from '../shared/ui/tone';
 import { PageHeader } from '../shared/ui/page-header';
 import { ToastService } from '../shared/ui/toast';
 
@@ -92,6 +93,8 @@ function readView(): 'grid' | 'list' {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Collections implements OnInit {
+    protected readonly tone = collectionTone;
+
     protected readonly LucideEllipsis = LucideEllipsis;
     protected readonly LucideLayoutGrid = LucideLayoutGrid;
     protected readonly LucideList = LucideList;

@@ -22,7 +22,8 @@ import type { TtsAudioListItem } from '../core/models/tts-audio.model';
 import { AppButton } from '../shared/ui/button';
 import { EmptyState } from '../shared/ui/empty-state';
 import { Folder } from '../shared/ui/folder';
-import { PageHeader } from '../shared/ui/page-header';
+import { collectionTone } from '../shared/ui/tone';
+import { Cassette } from '../shared/ui/cassette';
 import { AppSelect } from '../shared/ui/select';
 import type { SelectOption } from '../shared/ui/select';
 
@@ -38,7 +39,7 @@ const GENERAL_CHAT = 'general';
         AppSelect,
         EmptyState,
         Folder,
-        PageHeader,
+        Cassette,
         NgpPopover,
         NgpPopoverTrigger,
     ],
@@ -164,6 +165,8 @@ export class Dashboard implements OnInit {
             src: this.ttsService.fileUrl(audio.id),
         });
     }
+
+    protected readonly tone = collectionTone;
 
     protected openCollection(id: number): void {
         this.router.navigate(['/collections', id]);

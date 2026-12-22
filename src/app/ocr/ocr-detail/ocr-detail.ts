@@ -32,6 +32,7 @@ import type { Collection } from '../../core/models/collection.model';
 import type { OcrDocument } from '../../core/models/ocr-document.model';
 import { AppButton } from '../../shared/ui/button';
 import { Folder } from '../../shared/ui/folder';
+import { collectionTone } from '../../shared/ui/tone';
 import { PageHeader } from '../../shared/ui/page-header';
 import { Status } from '../../shared/ui/status';
 import { ToastService } from '../../shared/ui/toast';
@@ -63,6 +64,8 @@ const POLL_INTERVAL_MS = 3000;
     host: { class: 'flex flex-col h-full overflow-hidden' },
 })
 export class OcrDetail implements OnInit, OnDestroy {
+    protected readonly tone = collectionTone;
+
     protected readonly LucideFolderPlus = LucideFolderPlus;
     protected readonly LucideHeadphones = LucideHeadphones;
     protected readonly LucideX = LucideX;

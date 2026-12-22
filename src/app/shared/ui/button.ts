@@ -11,7 +11,7 @@ const BASE =
     'data-[disabled]:opacity-45 data-[disabled]:cursor-not-allowed data-[disabled]:pointer-events-none';
 
 const VARIANTS: Record<ButtonVariant, string> = {
-    primary: 'bg-primary text-on-primary hover:bg-primary-hover',
+    primary: 'bg-inverse-surface text-inverse-on-surface hover:bg-inverse-surface/85',
     secondary:
         'bg-surface-container-lowest text-on-surface border border-outline hover:border-on-surface-variant ' +
         'hover:bg-surface-container-low data-[press]:bg-surface-container',
@@ -37,7 +37,7 @@ const SIZES: Record<ButtonSize, string> = {
 @Directive({
     selector: '[appButton]',
     hostDirectives: [{ directive: NgpButton, inputs: ['disabled'] }],
-    host: { '[class]': 'classes()' },
+    host: { '[class]': 'classes()', '[attr.data-variant]': 'variant()' },
 })
 export class AppButton {
     readonly variant = input<ButtonVariant>('primary');

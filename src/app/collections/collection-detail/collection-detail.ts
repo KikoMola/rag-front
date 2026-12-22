@@ -23,11 +23,9 @@ import {
     LucideUpload,
     LucideMessageSquare,
     LucideTrash2,
-    LucideChevronRight,
     LucideLoader,
 } from '@lucide/angular';
 import type { LucideIconInput } from '@lucide/angular';
-import { NgpAccordion, NgpAccordionContent, NgpAccordionItem, NgpAccordionTrigger } from 'ng-primitives/accordion';
 import {
     NgpDialog,
     NgpDialogDescription,
@@ -43,6 +41,7 @@ import type { Collection, CollectionDocument, DocumentStatus } from '../../core/
 import { AppButton } from '../../shared/ui/button';
 import { PageHeader } from '../../shared/ui/page-header';
 import { Status } from '../../shared/ui/status';
+import { collectionTone } from '../../shared/ui/tone';
 import { ToastService } from '../../shared/ui/toast';
 
 const FORMAT_ICONS: Record<string, LucideIconInput> = {
@@ -63,10 +62,6 @@ type DialogTemplate = Exclude<Parameters<NgpDialogManager['open']>[0], Type<unkn
         RouterLink,
         DecimalPipe,
         LucideDynamicIcon,
-        NgpAccordion,
-        NgpAccordionItem,
-        NgpAccordionTrigger,
-        NgpAccordionContent,
         NgpDialog,
         NgpDialogOverlay,
         NgpDialogTitle,
@@ -88,6 +83,8 @@ type DialogTemplate = Exclude<Parameters<NgpDialogManager['open']>[0], Type<unkn
     },
 })
 export class CollectionDetail implements OnInit {
+    protected readonly tone = collectionTone;
+
     protected readonly LucideEllipsis = LucideEllipsis;
     protected readonly LucideHeadphones = LucideHeadphones;
     protected readonly LucideFileText = LucideFileText;
@@ -95,7 +92,6 @@ export class CollectionDetail implements OnInit {
     protected readonly LucideUpload = LucideUpload;
     protected readonly LucideMessageSquare = LucideMessageSquare;
     protected readonly LucideTrash2 = LucideTrash2;
-    protected readonly LucideChevronRight = LucideChevronRight;
     protected readonly LucideLoader = LucideLoader;
 
     private readonly route = inject(ActivatedRoute);

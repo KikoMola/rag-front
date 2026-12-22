@@ -1,32 +1,33 @@
-<div class="page">
-    <app-page-header
-        title="OCR"
-        subtitle="Extrae el texto de imágenes y PDF escaneados y conviértelo a Markdown. También puedes arrastrarlos aquí."
+<app-page-header
+    tone="green"
+    title="OCR"
+    subtitle="Extrae el texto de imágenes y PDF escaneados y conviértelo a Markdown. También puedes arrastrarlos aquí."
+>
+    @if (uploading()) {
+        <span pageActions class="flex items-center gap-2 font-medium">
+            <svg [lucideIcon]="LucideLoader" [size]="16" class="animate-spin"></svg>
+            Subiendo...
+        </span>
+    }
+    <button
+        pageActions
+        type="button"
+        (click)="visionMode.set(!visionMode())"
+        [attr.aria-pressed]="visionMode()"
+        title="Usa el modelo con visión (Gemma 4) en vez de Docling. Mejor para fotos o letra a mano."
+        appButton
+        variant="secondary"
     >
-        @if (uploading()) {
-            <span pageActions class="flex items-center gap-2 text-sm text-on-surface-variant">
-                <svg [lucideIcon]="LucideLoader" [size]="16" class="animate-spin text-primary"></svg>
-                Subiendo...
-            </span>
-        }
-        <button
-            pageActions
-            type="button"
-            (click)="visionMode.set(!visionMode())"
-            [attr.aria-pressed]="visionMode()"
-            title="Usa el modelo con visión (Gemma 4) en vez de Docling. Mejor para fotos o letra a mano."
-            appButton
-            variant="secondary"
-            class="aria-pressed:border-primary aria-pressed:bg-primary-container aria-pressed:text-on-primary-container"
-        >
-            <svg [lucideIcon]="visionMode() ? LucideCheck : LucideEye" [size]="16"></svg>
-            Modo visión
-        </button>
-        <button pageActions appButton (click)="triggerUpload()" [disabled]="uploading()">
-            <svg [lucideIcon]="LucideScanText" [size]="16"></svg>
-            Escanear documento
-        </button>
-    </app-page-header>
+        <svg [lucideIcon]="visionMode() ? LucideCheck : LucideEye" [size]="16"></svg>
+        Modo visión
+    </button>
+    <button pageActions appButton (click)="triggerUpload()" [disabled]="uploading()">
+        <svg [lucideIcon]="LucideScanText" [size]="16"></svg>
+        Escanear documento
+    </button>
+</app-page-header>
+
+<div class="page">
     <input
         #fileInput
         type="file"
@@ -49,9 +50,10 @@
                 <svg [lucideIcon]="LucideUpload" [size]="16"></svg>
                 Subir primer documento
             </button>
+            <div emptyArt class="sheet scan-light relative mx-auto aspect-4/5 w-56 rotate-2 overflow-hidden"></div>
         </app-empty-state>
     } @else {
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-8">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 sm:gap-x-8 gap-y-10">
             @for (doc of documents(); track doc.id) {
                 <article
                     (click)="navigateToDetail(doc.id)"
@@ -59,39 +61,34 @@
                     tabindex="0"
                     role="link"
                     [attr.aria-label]="'Ver documento ' + doc.filename"
-                    class="group relative cursor-pointer flex flex-col rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-surface-tint"
+                    class="group relative cursor-pointer flex flex-col rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-surface-tint"
                 >
-                    <!-- La página, asomando por abajo -->
+                    <!-- El original, como una hoja sobre la mesa -->
                     <div
-                        class="h-44 w-full overflow-hidden rounded-lg bg-surface-container px-10 pt-7 transition-colors group-hover:bg-surface-container-high"
+                        class="sheet relative aspect-4/5 w-full overflow-hidden rounded-sm! transition-transform duration-300 group-odd:-rotate-1 group-even:rotate-[0.8deg] group-hover:rotate-0 group-hover:-translate-y-2 motion-reduce:transition-none"
+                        [class.scan-light]="doc.status === 'processing'"
                     >
-                        <div
-                            class="mx-auto h-full max-w-52 overflow-hidden rounded-t-sm bg-surface-container-lowest border border-b-0 border-outline-variant"
-                        >
-                            @if (doc.thumbnail_b64) {
-                                <img
-                                    [src]="doc.thumbnail_b64"
-                                    [alt]="doc.filename"
-                                    class="w-full h-full object-cover object-top"
-                                />
-                            } @else {
-                                <div class="grid h-full place-items-center">
-                                    <svg
-                                        [lucideIcon]="doc.format === 'pdf' ? LucideFileText : LucideFileImage"
-                                        [size]="28"
-                                        class="text-outline"
-                                        [class.animate-pulse]="doc.status === 'processing'"
-                                    ></svg>
-                                </div>
-                            }
-                        </div>
+                        @if (doc.thumbnail_b64) {
+                            <img
+                                [src]="doc.thumbnail_b64"
+                                [alt]="doc.filename"
+                                class="h-full w-full object-cover object-top"
+                            />
+                        } @else {
+                            <div class="grid h-full place-items-center">
+                                <svg
+                                    [lucideIcon]="doc.format === 'pdf' ? LucideFileText : LucideFileImage"
+                                    [size]="56"
+                                    [strokeWidth]="1.25"
+                                    class="text-outline"
+                                ></svg>
+                            </div>
+                        }
                     </div>
 
-                    <div class="flex items-start gap-1 pt-3">
+                    <div class="flex items-start gap-1 pt-4">
                         <div class="flex-1 min-w-0">
-                            <h3
-                                class="font-semibold text-on-surface group-hover:text-primary transition-colors truncate"
-                            >
+                            <h3 class="text-[1.0625rem] font-bold text-on-surface truncate">
                                 {{ doc.filename }}
                             </h3>
                             <p class="text-sm text-on-surface-variant">

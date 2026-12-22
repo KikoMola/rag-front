@@ -1,12 +1,17 @@
-<app-sidebar />
+<app-top-nav class="max-md:hidden shrink-0" />
 
-<main class="md:ml-60 h-dvh overflow-hidden relative flex flex-col">
-    <!-- Cabecera solo en pantallas estrechas, donde el menú lateral se oculta -->
-    <header class="md:hidden flex items-center gap-3 px-3 h-14 shrink-0 border-b border-outline-variant">
-        <button appButton variant="ghost" size="icon" [ngpDialogTrigger]="mobileNav" aria-label="Abrir menú">
-            <svg [lucideIcon]="LucideMenu" class="size-5"></svg>
+<main class="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-page-wash text-on-surface">
+    <!-- Cabecera de pantallas estrechas, donde los separadores no caben en fila -->
+    <header class="md:hidden flex h-15 shrink-0 items-center justify-between bg-desk pl-5 pr-3 text-on-desk">
+        <app-wordmark />
+        <button
+            type="button"
+            [ngpDialogTrigger]="mobileNav"
+            aria-label="Abrir menú"
+            class="grid size-11 place-items-center rounded-lg cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-on-desk"
+        >
+            <svg [lucideIcon]="LucideMenu" class="size-6"></svg>
         </button>
-        <app-wordmark class="text-lg" />
     </header>
 
     <div class="flex-1 overflow-y-auto">
@@ -19,9 +24,19 @@
 
 <ng-template #mobileNav let-close="close">
     <div ngpDialogOverlay class="dialog-overlay drawer-overlay md:hidden">
-        <div ngpDialog aria-label="Menú" class="mobile-drawer h-dvh w-72 max-w-[85vw]">
+        <div ngpDialog aria-label="Menú" class="nav-sheet flex h-dvh w-full flex-col bg-desk text-on-desk">
             <h2 ngpDialogTitle class="sr-only">Menú</h2>
-            <app-sidebar drawer (navigated)="close()" />
+            <div class="flex h-15 shrink-0 items-center justify-end pr-3">
+                <button
+                    type="button"
+                    (click)="close()"
+                    aria-label="Cerrar menú"
+                    class="grid size-11 place-items-center rounded-lg cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-on-desk"
+                >
+                    <svg [lucideIcon]="LucideX" class="size-6"></svg>
+                </button>
+            </div>
+            <app-top-nav drawer class="flex-1 min-h-0" (navigated)="close()" />
         </div>
     </div>
 </ng-template>
