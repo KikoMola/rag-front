@@ -16,7 +16,7 @@ import {
     LucideArrowUp,
     LucideBot,
     LucideChevronRight,
-    LucideSparkles,
+    LucideArrowDown,
     LucideArrowLeft,
     LucideLoader,
     LucideBrain,
@@ -57,7 +57,7 @@ export class CollectionChat implements OnInit, OnDestroy {
     protected readonly LucideArrowUp = LucideArrowUp;
     protected readonly LucideBot = LucideBot;
     protected readonly LucideChevronRight = LucideChevronRight;
-    protected readonly LucideSparkles = LucideSparkles;
+    protected readonly LucideArrowDown = LucideArrowDown;
     protected readonly LucideArrowLeft = LucideArrowLeft;
     protected readonly LucideLoader = LucideLoader;
     protected readonly LucideBrain = LucideBrain;
@@ -170,54 +170,50 @@ export class CollectionChat implements OnInit, OnDestroy {
 
         const conversationId$ = this.conversationId()
             ? of(this.conversationId()!)
-            : this.chatService
-                  .createConversation({ mode: 'rag', collection_ids: [this.collectionId()] })
-                  .pipe(
-                      tap((conv) => this.conversationId.set(conv.id)),
-                      map((conv) => conv.id),
-                  );
+            : this.chatService.createConversation({ mode: 'rag', collection_ids: [this.collectionId()] }).pipe(
+                  tap((conv) => this.conversationId.set(conv.id)),
+                  map((conv) => conv.id),
+              );
 
-        this.streamSub = conversationId$
-            .pipe(switchMap((id) => this.chatService.sendMessage(id, question)))
-            .subscribe({
-                next: (event) => {
-                    if (event.type === 'thinking') {
-                        thinkingContent += event.token;
-                        timer.onThinking();
-                        this.updateLastMessage(fullResponse, thinkingContent, sources, timer.seconds);
-                    } else if (event.type === 'sources') {
-                        sources = event.sources;
-                        this.updateLastMessage(fullResponse, thinkingContent, sources, timer.seconds);
-                    } else if (event.type === 'token') {
-                        fullResponse += event.token;
-                        timer.onContent();
-                        this.updateLastMessage(fullResponse, thinkingContent, sources, timer.seconds);
-                    } else if (event.type === 'done') {
-                        this.finishStream();
-                    } else if (event.type === 'error') {
-                        this.messages.update((msgs) => {
-                            const updated = [...msgs];
-                            const last = { ...updated[updated.length - 1] };
-                            last.content = event.error ?? 'Error al procesar la consulta.';
-                            last.streaming = false;
-                            updated[updated.length - 1] = last;
-                            return updated;
-                        });
-                        this.streaming.set(false);
-                    }
-                },
-                error: () => {
+        this.streamSub = conversationId$.pipe(switchMap((id) => this.chatService.sendMessage(id, question))).subscribe({
+            next: (event) => {
+                if (event.type === 'thinking') {
+                    thinkingContent += event.token;
+                    timer.onThinking();
+                    this.updateLastMessage(fullResponse, thinkingContent, sources, timer.seconds);
+                } else if (event.type === 'sources') {
+                    sources = event.sources;
+                    this.updateLastMessage(fullResponse, thinkingContent, sources, timer.seconds);
+                } else if (event.type === 'token') {
+                    fullResponse += event.token;
+                    timer.onContent();
+                    this.updateLastMessage(fullResponse, thinkingContent, sources, timer.seconds);
+                } else if (event.type === 'done') {
+                    this.finishStream();
+                } else if (event.type === 'error') {
                     this.messages.update((msgs) => {
                         const updated = [...msgs];
                         const last = { ...updated[updated.length - 1] };
-                        last.content = 'Error de conexión con el servidor.';
+                        last.content = event.error ?? 'Error al procesar la consulta.';
                         last.streaming = false;
                         updated[updated.length - 1] = last;
                         return updated;
                     });
                     this.streaming.set(false);
-                },
-            });
+                }
+            },
+            error: () => {
+                this.messages.update((msgs) => {
+                    const updated = [...msgs];
+                    const last = { ...updated[updated.length - 1] };
+                    last.content = 'Error de conexión con el servidor.';
+                    last.streaming = false;
+                    updated[updated.length - 1] = last;
+                    return updated;
+                });
+                this.streaming.set(false);
+            },
+        });
     }
 
     stopStream(): void {

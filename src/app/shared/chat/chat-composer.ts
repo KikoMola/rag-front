@@ -8,7 +8,7 @@ let nextId = 0;
 /**
  * Caja de escritura común a los chats. Intro envía, Mayús + Intro hace salto de
  * línea, y el área de texto crece con el contenido hasta un máximo.
- * Lo que se proyecte con `[composerTools]` aparece encima (p. ej. el modo).
+ * Lo que se proyecte con `[composerTools]` aparece en la barra inferior, junto al botón de enviar (p. ej. el modo).
  */
 @Component({
     selector: 'app-chat-composer',
@@ -16,22 +16,22 @@ let nextId = 0;
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'block' },
     template: `
-        <div class="max-w-4xl mx-auto w-full">
-            <ng-content select="[composerTools]" />
+        <div class="max-w-3xl mx-auto w-full">
             <div
-                class="bg-surface-container-lowest rounded-2xl shadow-xl shadow-on-surface/5 p-2 border border-outline-variant/40 focus-within:ring-2 focus-within:ring-surface-tint/40 transition-shadow"
+                class="rounded-xl border border-outline bg-surface-container-lowest transition-colors focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
             >
-                <div class="flex items-end gap-2 p-1">
-                    <label [for]="inputId" class="sr-only">{{ label() }}</label>
-                    <textarea
-                        [id]="inputId"
-                        class="flex-1 bg-transparent border-none outline-none focus:ring-0 text-base py-2.5 px-3 resize-none max-h-48 min-h-11 field-sizing-content font-body text-on-surface placeholder:text-on-surface-variant"
-                        [placeholder]="placeholder()"
-                        rows="1"
-                        [value]="value()"
-                        (input)="value.set($any($event.target).value)"
-                        (keydown)="onKeydown($event)"
-                    ></textarea>
+                <label [for]="inputId" class="sr-only">{{ label() }}</label>
+                <textarea
+                    [id]="inputId"
+                    class="block w-full bg-transparent outline-none px-4 pt-3.5 pb-1 resize-none max-h-48 min-h-12 field-sizing-content text-on-surface placeholder:text-on-surface-variant"
+                    [placeholder]="placeholder()"
+                    rows="1"
+                    [value]="value()"
+                    (input)="value.set($any($event.target).value)"
+                    (keydown)="onKeydown($event)"
+                ></textarea>
+                <div class="flex items-end justify-between gap-3 p-2">
+                    <div class="flex-1 min-w-0 flex"><ng-content select="[composerTools]" /></div>
                     @if (streaming()) {
                         <button
                             appButton
@@ -59,7 +59,7 @@ let nextId = 0;
                     }
                 </div>
             </div>
-            <p class="text-center text-xs text-on-surface-variant mt-2">{{ hint() }}</p>
+            <p class="text-[0.8125rem] text-on-surface-variant mt-2 px-1">{{ hint() }}</p>
         </div>
     `,
 })

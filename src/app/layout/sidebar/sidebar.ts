@@ -1,8 +1,17 @@
-import { ChangeDetectionStrategy, Component, OnInit, booleanAttribute, computed, inject, input, output, signal } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    OnInit,
+    booleanAttribute,
+    computed,
+    inject,
+    input,
+    output,
+    signal,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import type { LucideIconInput } from '@lucide/angular';
 import {
-    LucideBrain,
     LucideDynamicIcon,
     LucideFolderOpen,
     LucideHeadphones,
@@ -17,6 +26,7 @@ import { NgpSwitch, NgpSwitchThumb } from 'ng-primitives/switch';
 import { NgpTooltipTrigger } from 'ng-primitives/tooltip';
 import { SystemStatusService } from '../../core/services/system-status.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { Wordmark } from '../../shared/ui/wordmark';
 
 type NavGroup = 'main' | 'work' | 'tools';
 
@@ -31,12 +41,11 @@ const GROUP_LABELS: Record<NavGroup, string | null> = { main: null, work: 'Traba
 
 @Component({
     selector: 'app-sidebar',
-    imports: [RouterLink, RouterLinkActive, LucideDynamicIcon, NgpSwitch, NgpSwitchThumb, NgpTooltipTrigger],
+    imports: [RouterLink, RouterLinkActive, LucideDynamicIcon, NgpSwitch, NgpSwitchThumb, NgpTooltipTrigger, Wordmark],
     templateUrl: './sidebar.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Sidebar implements OnInit {
-    protected readonly LucideBrain = LucideBrain;
     protected readonly LucideMoon = LucideMoon;
     protected readonly LucideRefreshCw = LucideRefreshCw;
 

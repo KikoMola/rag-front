@@ -27,7 +27,7 @@ const ICONS = { success: LucideCircleCheck, error: LucideCircleAlert, info: Luci
         <button
             type="button"
             (click)="dismiss()"
-            class="shrink-0 -m-1 p-1 rounded-md opacity-70 hover:opacity-100 cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-current"
+            class="shrink-0 -m-1 p-1 rounded-md cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-current"
             aria-label="Cerrar aviso"
         >
             <svg [lucideIcon]="LucideX" class="size-4"></svg>

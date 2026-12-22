@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { LucideDynamicIcon, LucideMenu } from '@lucide/angular';
 import { NgpDialog, NgpDialogOverlay, NgpDialogTitle, NgpDialogTrigger } from 'ng-primitives/dialog';
 import { AppButton } from '../shared/ui/button';
+import { Wordmark } from '../shared/ui/wordmark';
 import { PlayerBar } from './player-bar/player-bar';
 import { Sidebar } from './sidebar/sidebar';
 
@@ -14,6 +15,7 @@ import { Sidebar } from './sidebar/sidebar';
         PlayerBar,
         LucideDynamicIcon,
         AppButton,
+        Wordmark,
         NgpDialog,
         NgpDialogOverlay,
         NgpDialogTitle,

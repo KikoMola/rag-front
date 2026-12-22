@@ -21,8 +21,6 @@ import {
     LucideDynamicIcon,
     LucideCirclePlus,
     LucideEllipsis,
-    LucideFolderOpen,
-    LucideFileText,
     LucideArrowRight,
     LucideLayoutGrid,
     LucideList,
@@ -49,6 +47,8 @@ import { DashboardService } from '../core/services/dashboard.service';
 import { SearchService } from '../core/services/search.service';
 import type { Collection } from '../core/models/collection.model';
 import { AppButton } from '../shared/ui/button';
+import { EmptyState } from '../shared/ui/empty-state';
+import { Folder } from '../shared/ui/folder';
 import { PageHeader } from '../shared/ui/page-header';
 import { ToastService } from '../shared/ui/toast';
 
@@ -84,6 +84,8 @@ function readView(): 'grid' | 'list' {
         RouterLink,
         NgTemplateOutlet,
         AppButton,
+        EmptyState,
+        Folder,
         PageHeader,
     ],
     templateUrl: './collections.html',
@@ -96,8 +98,6 @@ export class Collections implements OnInit {
     protected readonly LucideMessageSquare = LucideMessageSquare;
     protected readonly LucideUpload = LucideUpload;
     protected readonly LucideCirclePlus = LucideCirclePlus;
-    protected readonly LucideFolderOpen = LucideFolderOpen;
-    protected readonly LucideFileText = LucideFileText;
     protected readonly LucideArrowRight = LucideArrowRight;
     protected readonly LucideTrash2 = LucideTrash2;
     protected readonly LucideX = LucideX;
@@ -126,9 +126,7 @@ export class Collections implements OnInit {
     searchResults = signal<Collection[] | null>(null);
     searching = signal(false);
 
-    pendingDeleteCollection = computed(() =>
-        this.collections().find((c) => c.id === this.pendingDeleteCollectionId()),
-    );
+    pendingDeleteCollection = computed(() => this.collections().find((c) => c.id === this.pendingDeleteCollectionId()));
 
     totalDocuments = computed(() => this.collections().reduce((sum, c) => sum + c.document_count, 0));
     hasSearch = computed(() => !!this.searchService.query().trim());

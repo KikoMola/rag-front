@@ -1,5 +1,8 @@
-<div class="flex flex-col gap-8 px-6 py-8 lg:px-10 pb-24">
-    <app-page-header title="OCR" subtitle="Extrae el texto de imágenes y PDF escaneados y conviértelo a Markdown. Puedes arrastrarlos a esta página.">
+<div class="page">
+    <app-page-header
+        title="OCR"
+        subtitle="Extrae el texto de imágenes y PDF escaneados y conviértelo a Markdown. También puedes arrastrarlos aquí."
+    >
         @if (uploading()) {
             <span pageActions class="flex items-center gap-2 text-sm text-on-surface-variant">
                 <svg [lucideIcon]="LucideLoader" [size]="16" class="animate-spin text-primary"></svg>
@@ -12,13 +15,11 @@
             (click)="visionMode.set(!visionMode())"
             [attr.aria-pressed]="visionMode()"
             title="Usa el modelo con visión (Gemma 4) en vez de Docling. Mejor para fotos o letra a mano."
-            class="flex items-center gap-2 h-9 px-3 rounded-lg text-sm font-medium transition-colors cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface-tint"
-            [class.bg-primary]="visionMode()"
-            [class.text-on-primary]="visionMode()"
-            [class.bg-surface-container-lowest]="!visionMode()"
-            [class.text-on-surface-variant]="!visionMode()"
+            appButton
+            variant="secondary"
+            class="aria-pressed:border-primary aria-pressed:bg-primary-container aria-pressed:text-on-primary-container"
         >
-            <svg [lucideIcon]="LucideEye" [size]="16"></svg>
+            <svg [lucideIcon]="visionMode() ? LucideCheck : LucideEye" [size]="16"></svg>
             Modo visión
         </button>
         <button pageActions appButton (click)="triggerUpload()" [disabled]="uploading()">
@@ -40,23 +41,17 @@
             <span class="text-sm">Cargando documentos...</span>
         </div>
     } @else if (documents().length === 0) {
-        <div class="flex flex-col items-center justify-center py-24 gap-6 text-center">
-            <div class="w-20 h-20 rounded-2xl bg-surface-container-high flex items-center justify-center">
-                <svg [lucideIcon]="LucideScanText" [size]="36" class="text-on-surface-variant"></svg>
-            </div>
-            <div>
-                <h2 class="text-lg font-bold text-on-surface font-headline mb-1">Sin documentos OCR</h2>
-                <p class="text-on-surface-variant text-sm max-w-xs">
-                    Sube una imagen o un PDF para extraer su texto con Docling, o activa el modo visión para fotos y letra a mano.
-                </p>
-            </div>
+        <app-empty-state
+            title="Sin documentos OCR"
+            text="Sube una imagen o un PDF escaneado y sácale el texto. Para fotos y letra a mano, activa antes el modo visión."
+        >
             <button appButton (click)="triggerUpload()">
                 <svg [lucideIcon]="LucideUpload" [size]="16"></svg>
                 Subir primer documento
             </button>
-        </div>
+        </app-empty-state>
     } @else {
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-8">
             @for (doc of documents(); track doc.id) {
                 <article
                     (click)="navigateToDetail(doc.id)"
@@ -64,89 +59,61 @@
                     tabindex="0"
                     role="link"
                     [attr.aria-label]="'Ver documento ' + doc.filename"
-                    class="group relative bg-surface-container-lowest rounded-xl p-5 cursor-pointer flex flex-col gap-4 ring-1 ring-transparent hover:ring-primary/30 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-surface-tint"
+                    class="group relative cursor-pointer flex flex-col rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-surface-tint"
                 >
-                    <!-- Status badge -->
-                    <div class="absolute top-4 right-4 z-10">
-                        @switch (doc.status) {
-                            @case ('done') {
-                                <span
-                                    class="flex items-center gap-1 bg-emerald-600 text-white px-2.5 py-1 rounded-full text-xs font-semibold"
-                                >
-                                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
-                                    Listo
-                                </span>
-                            }
-                            @case ('processing') {
-                                <span
-                                    class="flex items-center gap-1 bg-secondary-container text-on-secondary-container px-2.5 py-1 rounded-full text-xs font-semibold"
-                                >
-                                    <svg [lucideIcon]="LucideLoader" [size]="12" class="animate-spin"></svg>
-                                    Procesando
-                                </span>
-                            }
-                            @case ('pending') {
-                                <span
-                                    class="flex items-center gap-1 bg-surface-container text-on-surface-variant px-2.5 py-1 rounded-full text-xs font-semibold"
-                                >
-                                    <svg [lucideIcon]="LucideClock" [size]="12"></svg>
-                                    En cola
-                                </span>
-                            }
-                            @case ('error') {
-                                <span
-                                    class="flex items-center gap-1 bg-error-container text-on-error-container px-2.5 py-1 rounded-full text-xs font-semibold"
-                                >
-                                    <svg [lucideIcon]="LucideAlertCircle" [size]="12"></svg>
-                                    Error
-                                </span>
-                            }
-                        }
-                    </div>
-
-                    <!-- Preview -->
+                    <!-- La página, asomando por abajo -->
                     <div
-                        class="h-36 w-full bg-surface-container-low rounded-lg flex items-center justify-center overflow-hidden"
+                        class="h-44 w-full overflow-hidden rounded-lg bg-surface-container px-10 pt-7 transition-colors group-hover:bg-surface-container-high"
                     >
-                        @if (doc.status === 'processing' || doc.status === 'pending') {
-                            <div class="w-14 h-14 rounded-full bg-surface flex items-center justify-center animate-pulse">
-                                <svg [lucideIcon]="LucideScanText" [size]="28" class="text-primary"></svg>
-                            </div>
-                        } @else if (doc.thumbnail_b64) {
-                            <img
-                                [src]="doc.thumbnail_b64"
-                                [alt]="doc.filename"
-                                class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-300"
-                            />
-                        } @else {
-                            <svg
-                                [lucideIcon]="doc.format === 'pdf' ? LucideFileText : LucideFileImage"
-                                [size]="40"
-                                class="text-on-surface-variant/60 group-hover:text-primary/60 transition-colors duration-300"
-                            ></svg>
-                        }
-                    </div>
-
-                    <!-- Metadata -->
-                    <div class="flex flex-col gap-1 flex-1 min-w-0">
-                        <h3
-                            class="font-bold text-on-surface text-sm font-headline group-hover:text-primary transition-colors truncate"
+                        <div
+                            class="mx-auto h-full max-w-52 overflow-hidden rounded-t-sm bg-surface-container-lowest border border-b-0 border-outline-variant"
                         >
-                            {{ doc.filename }}
-                        </h3>
-                        <p class="text-xs text-on-surface-variant">
-                            <span class="uppercase">{{ doc.format }}</span> · {{ formatBytes(doc.size_bytes) }}
-                        </p>
+                            @if (doc.thumbnail_b64) {
+                                <img
+                                    [src]="doc.thumbnail_b64"
+                                    [alt]="doc.filename"
+                                    class="w-full h-full object-cover object-top"
+                                />
+                            } @else {
+                                <div class="grid h-full place-items-center">
+                                    <svg
+                                        [lucideIcon]="doc.format === 'pdf' ? LucideFileText : LucideFileImage"
+                                        [size]="28"
+                                        class="text-outline"
+                                        [class.animate-pulse]="doc.status === 'processing'"
+                                    ></svg>
+                                </div>
+                            }
+                        </div>
                     </div>
 
-                    <!-- Footer -->
-                    <div class="flex items-center justify-between text-xs text-on-surface-variant mt-auto">
-                        <span class="flex items-center gap-1">
-                            <svg [lucideIcon]="LucideCalendar" [size]="12"></svg>
-                            {{ formatDate(doc.created_at) }}
-                        </span>
+                    <div class="flex items-start gap-1 pt-3">
+                        <div class="flex-1 min-w-0">
+                            <h3
+                                class="font-semibold text-on-surface group-hover:text-primary transition-colors truncate"
+                            >
+                                {{ doc.filename }}
+                            </h3>
+                            <p class="text-sm text-on-surface-variant">
+                                {{ formatBytes(doc.size_bytes) }} · {{ formatDate(doc.created_at) }}
+                            </p>
+                            @switch (doc.status) {
+                                @case ('done') {
+                                    <app-status kind="ok" class="mt-1">Listo</app-status>
+                                }
+                                @case ('processing') {
+                                    <app-status kind="busy" class="mt-1">Procesando</app-status>
+                                }
+                                @case ('pending') {
+                                    <app-status kind="waiting" class="mt-1">En cola</app-status>
+                                }
+                                @case ('error') {
+                                    <app-status kind="error" class="mt-1">Error</app-status>
+                                }
+                            }
+                        </div>
 
-                        <div class="flex items-center gap-1">
+                        <div class="flex items-center -mr-1">
                             @if (doc.status === 'done') {
                                 <button
                                     appButton
@@ -194,30 +161,26 @@
 
 <!-- Aviso al arrastrar archivos sobre la página -->
 @if (dragging() && !uploading()) {
-    <div
-        class="pointer-events-none absolute inset-2 z-30 rounded-2xl border-2 border-dashed border-primary bg-primary/5 flex items-center justify-center"
-    >
-        <p class="rounded-lg bg-surface-container-lowest px-4 py-2 text-sm font-semibold text-primary shadow">
-            Suelta la imagen o el PDF para escanearlo
-        </p>
+    <div class="drop-overlay">
+        <p>Suelta la imagen o el PDF para escanearlo</p>
     </div>
 }
 
 <ng-template #confirmDeleteDialog let-close="close">
-    <div ngpDialogOverlay class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
-        <div ngpDialog class="bg-surface-container-lowest rounded-2xl p-8 shadow-2xl w-full max-w-md mx-4">
+    <div ngpDialogOverlay class="dialog-overlay">
+        <div ngpDialog class="dialog-panel max-w-md">
             <div class="flex items-center justify-between mb-2">
-                <h2 ngpDialogTitle class="text-lg font-bold font-headline text-on-surface">Eliminar documento</h2>
+                <h2 ngpDialogTitle class="dialog-title">Eliminar documento</h2>
                 <button appButton variant="ghost" size="icon-sm" (click)="close()" aria-label="Cerrar">
                     <svg [lucideIcon]="LucideX" class="size-5"></svg>
                 </button>
             </div>
-            <p ngpDialogDescription class="text-sm text-on-surface-variant mb-6">
+            <p ngpDialogDescription class="text-on-surface-variant text-pretty mb-6">
                 ¿Seguro que quieres eliminar
                 <span class="font-semibold text-on-surface">{{ pendingDeleteFilename() }}</span>? Se eliminará el
                 archivo del disco. Esta acción es irreversible.
             </p>
-            <div class="flex justify-end gap-3">
+            <div class="flex justify-end gap-2">
                 <button appButton variant="ghost" (click)="close()">Cancelar</button>
                 <button appButton variant="danger" (click)="confirmDelete(close)">
                     <svg [lucideIcon]="LucideTrash2" class="size-4"></svg>

@@ -1,19 +1,16 @@
-<div class="flex flex-col gap-6 px-6 py-8 lg:px-10 pb-24 max-w-6xl">
+<div class="page">
     @if (loading()) {
         <div class="flex items-center justify-center py-24">
             <svg [lucideIcon]="LucideLoader" class="size-8 text-primary animate-spin"></svg>
         </div>
     } @else if (!collection()) {
         <div class="flex flex-col items-center justify-center py-24 text-center gap-4">
-            <h1 class="text-xl font-bold font-headline text-on-surface">Colección no encontrada</h1>
+            <h1 class="text-xl font-bold tracking-tight">Colección no encontrada</h1>
             <a appButton variant="secondary" routerLink="/collections">Volver a colecciones</a>
         </div>
     } @else {
-        <app-page-header
-            [title]="collection()!.name"
-            [crumbs]="[{ label: 'Colecciones', link: '/collections' }, { label: collection()!.name }]"
-        >
-            <span pageSubtitle class="tabular-nums">
+        <app-page-header [title]="collection()!.name" [crumbs]="[{ label: 'Colecciones', link: '/collections' }]">
+            <span pageSubtitle>
                 {{ documents().length }} {{ documents().length === 1 ? 'documento' : 'documentos' }} ·
                 {{ totalChunks() | number }} fragmentos · {{ totalSize() }}
                 @if (indexedCount() < documents().length) {
@@ -37,7 +34,7 @@
         </app-page-header>
 
         @if (collection()!.description) {
-            <p class="text-sm text-on-surface-variant max-w-prose -mt-2">{{ collection()!.description }}</p>
+            <p class="text-on-surface-variant max-w-prose text-pretty -mt-4">{{ collection()!.description }}</p>
         }
 
         <input
@@ -53,11 +50,11 @@
         <button
             type="button"
             (click)="openFilePicker()"
-            class="drop-zone flex items-center justify-center gap-3 w-full rounded-xl border-2 border-dashed px-4 py-4 text-sm transition-colors cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-surface-tint"
+            class="drop-zone flex items-center justify-center gap-3 w-full rounded-xl border border-dashed px-4 py-5 text-[0.9375rem] transition-colors cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-surface-tint"
             [class]="
                 dragging()
-                    ? 'border-primary bg-primary/10 text-primary'
-                    : 'border-outline-variant text-on-surface-variant hover:border-primary/50 hover:text-on-surface'
+                    ? 'border-primary bg-primary-container text-on-primary-container'
+                    : 'border-outline text-on-surface-variant hover:border-primary hover:bg-surface-container-low'
             "
         >
             @if (uploading()) {
@@ -69,8 +66,9 @@
             } @else {
                 <svg [lucideIcon]="LucideCloudUpload" class="size-5 text-primary"></svg>
                 <span>
-                    Arrastra archivos a la página o <span class="text-primary font-semibold">haz clic para elegirlos</span>
-                    <span class="hidden sm:inline"> · PDF, DOCX, EPUB, HTML, TXT y Markdown</span>
+                    Arrastra archivos a la página o
+                    <span class="text-primary font-semibold">haz clic para elegirlos</span>.
+                    <span class="hidden sm:inline">PDF, DOCX, EPUB, HTML, TXT y Markdown.</span>
                 </span>
             }
         </button>
@@ -80,12 +78,12 @@
             <section
                 ngpAccordion
                 ngpAccordionType="multiple"
-                class="bg-surface-container-lowest rounded-xl ring-1 ring-outline-variant/30 divide-y divide-outline-variant/30"
+                class="divide-y divide-outline-variant border-y border-outline-variant"
                 aria-label="Documentos"
             >
                 @for (doc of documents(); track doc.id) {
                     <div ngpAccordionItem [ngpAccordionItemValue]="doc.id">
-                        <div class="flex items-center gap-3 px-4 py-3">
+                        <div class="flex items-center gap-3 py-3.5">
                             <button
                                 ngpAccordionTrigger
                                 class="group flex flex-1 min-w-0 items-center gap-3 text-left rounded-md cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-surface-tint"
@@ -99,10 +97,8 @@
                                     class="size-5 text-on-surface-variant shrink-0"
                                 ></svg>
                                 <span class="min-w-0">
-                                    <span class="block font-medium text-on-surface text-sm truncate">{{
-                                        doc.filename
-                                    }}</span>
-                                    <span class="block text-xs text-on-surface-variant tabular-nums">
+                                    <span class="block font-semibold text-on-surface truncate">{{ doc.filename }}</span>
+                                    <span class="block text-sm text-on-surface-variant">
                                         <span class="uppercase">{{ doc.format }}</span> ·
                                         {{ formatBytes(doc.size_bytes) }}
                                         @if (doc.status === 'indexed') {
@@ -114,35 +110,16 @@
 
                             @switch (doc.status) {
                                 @case ('indexed') {
-                                    <span
-                                        class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tertiary-fixed-dim/25 text-on-tertiary-fixed-variant text-xs font-semibold"
-                                    >
-                                        <svg [lucideIcon]="LucideCheckCircle2" class="size-3.5"></svg>
-                                        Indexado
-                                    </span>
+                                    <app-status kind="ok" class="max-sm:hidden">Indexado</app-status>
                                 }
                                 @case ('processing') {
-                                    <span
-                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed text-xs font-semibold"
-                                    >
-                                        <svg [lucideIcon]="LucideRefreshCw" class="size-3.5 animate-spin"></svg>
-                                        Procesando
-                                    </span>
+                                    <app-status kind="busy">Procesando</app-status>
                                 }
                                 @case ('pending') {
-                                    <span
-                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface-variant text-xs font-semibold"
-                                    >
-                                        Pendiente
-                                    </span>
+                                    <app-status kind="waiting">Pendiente</app-status>
                                 }
                                 @case ('error') {
-                                    <span
-                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-on-error-container text-xs font-semibold"
-                                    >
-                                        <svg [lucideIcon]="LucideAlertCircle" class="size-3.5"></svg>
-                                        Error
-                                    </span>
+                                    <app-status kind="error">Error</app-status>
                                 }
                             }
 
@@ -165,7 +142,9 @@
                                 <div ngpMenu>
                                     <button
                                         ngpMenuItem
-                                        [ngpMenuItemDisabled]="doc.status !== 'indexed' || generatingAudioFor() === doc.id"
+                                        [ngpMenuItemDisabled]="
+                                            doc.status !== 'indexed' || generatingAudioFor() === doc.id
+                                        "
                                         (click)="generateAudio(doc)"
                                     >
                                         <svg [lucideIcon]="LucideHeadphones" class="size-4"></svg>
@@ -182,17 +161,17 @@
 
                         @if (doc.status === 'processing' || doc.status === 'pending') {
                             <div
-                                class="mx-4 mb-3 h-1 rounded-full bg-surface-container-high overflow-hidden"
+                                class="progress mb-3.5"
                                 role="progressbar"
                                 [attr.aria-label]="'Indexando ' + doc.filename"
                             >
-                                <div class="indeterminate-bar h-full w-1/3 rounded-full bg-primary"></div>
+                                <div class="indeterminate-bar w-1/3"></div>
                             </div>
                         }
 
-                        <div ngpAccordionContent class="px-4 pb-4 pl-15">
+                        <div ngpAccordionContent class="pb-5 pl-14 pr-4">
                             <p
-                                class="text-sm leading-relaxed max-w-prose"
+                                class="leading-relaxed max-w-prose text-pretty"
                                 [class.text-on-surface]="doc.status === 'indexed' && doc.summary"
                                 [class.text-on-surface-variant]="!(doc.status === 'indexed' && doc.summary)"
                                 [class.text-error]="doc.status === 'error'"
@@ -204,7 +183,7 @@
                 }
             </section>
         } @else {
-            <div class="text-center py-12 text-on-surface-variant text-sm">
+            <div class="py-4 text-on-surface-variant">
                 No hay documentos. Arrastra archivos a esta página o usa «Subir documentos».
             </div>
         }
@@ -213,22 +192,19 @@
 
 <!-- Aviso al arrastrar archivos sobre la página -->
 @if (dragging() && !uploading()) {
-    <div
-        class="pointer-events-none absolute inset-2 z-30 rounded-2xl border-2 border-dashed border-primary bg-primary/5"
-        aria-hidden="true"
-    ></div>
+    <div class="drop-overlay" aria-hidden="true"></div>
 }
 
 <ng-template #confirmDeleteDocDialog let-close="close">
-    <div ngpDialogOverlay class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
-        <div ngpDialog class="bg-surface-container-lowest rounded-2xl p-8 shadow-2xl w-full max-w-md mx-4">
-            <h2 ngpDialogTitle class="text-lg font-bold font-headline text-on-surface mb-2">Eliminar documento</h2>
-            <p ngpDialogDescription class="text-sm text-on-surface-variant mb-6">
+    <div ngpDialogOverlay class="dialog-overlay">
+        <div ngpDialog class="dialog-panel max-w-md">
+            <h2 ngpDialogTitle class="dialog-title mb-2">Eliminar documento</h2>
+            <p ngpDialogDescription class="text-on-surface-variant text-pretty mb-6">
                 ¿Seguro que quieres eliminar
                 <span class="font-semibold text-on-surface">{{ pendingDeleteDoc()?.filename }}</span>? Se eliminarán
                 también sus fragmentos indexados. Esta acción es irreversible.
             </p>
-            <div class="flex justify-end gap-3">
+            <div class="flex justify-end gap-2">
                 <button appButton variant="ghost" (click)="close()">Cancelar</button>
                 <button appButton variant="danger" (click)="confirmDeleteDocument(close)">
                     <svg [lucideIcon]="LucideTrash2" class="size-4"></svg>

@@ -23,19 +23,11 @@ import {
     LucideUpload,
     LucideMessageSquare,
     LucideTrash2,
-    LucideRefreshCw,
     LucideChevronRight,
     LucideLoader,
-    LucideAlertCircle,
-    LucideCheckCircle2,
 } from '@lucide/angular';
 import type { LucideIconInput } from '@lucide/angular';
-import {
-    NgpAccordion,
-    NgpAccordionContent,
-    NgpAccordionItem,
-    NgpAccordionTrigger,
-} from 'ng-primitives/accordion';
+import { NgpAccordion, NgpAccordionContent, NgpAccordionItem, NgpAccordionTrigger } from 'ng-primitives/accordion';
 import {
     NgpDialog,
     NgpDialogDescription,
@@ -50,6 +42,7 @@ import { TtsService } from '../../core/services/tts.service';
 import type { Collection, CollectionDocument, DocumentStatus } from '../../core/models/collection.model';
 import { AppButton } from '../../shared/ui/button';
 import { PageHeader } from '../../shared/ui/page-header';
+import { Status } from '../../shared/ui/status';
 import { ToastService } from '../../shared/ui/toast';
 
 const FORMAT_ICONS: Record<string, LucideIconInput> = {
@@ -83,6 +76,7 @@ type DialogTemplate = Exclude<Parameters<NgpDialogManager['open']>[0], Type<unkn
         NgpMenuTrigger,
         AppButton,
         PageHeader,
+        Status,
     ],
     templateUrl: './collection-detail.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -101,11 +95,8 @@ export class CollectionDetail implements OnInit {
     protected readonly LucideUpload = LucideUpload;
     protected readonly LucideMessageSquare = LucideMessageSquare;
     protected readonly LucideTrash2 = LucideTrash2;
-    protected readonly LucideRefreshCw = LucideRefreshCw;
     protected readonly LucideChevronRight = LucideChevronRight;
     protected readonly LucideLoader = LucideLoader;
-    protected readonly LucideAlertCircle = LucideAlertCircle;
-    protected readonly LucideCheckCircle2 = LucideCheckCircle2;
 
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
@@ -132,9 +123,7 @@ export class CollectionDetail implements OnInit {
 
     readonly dropZoneInput = viewChild<ElementRef<HTMLInputElement>>('dropZoneInput');
 
-    pendingDeleteDoc = computed(() =>
-        this.documents().find((d) => d.id === this.pendingDeleteDocId()),
-    );
+    pendingDeleteDoc = computed(() => this.documents().find((d) => d.id === this.pendingDeleteDocId()));
 
     openFilePicker(): void {
         this.dropZoneInput()?.nativeElement.click();
@@ -161,26 +150,29 @@ export class CollectionDetail implements OnInit {
 
     loadData(): void {
         this.loading.set(true);
-        this.collectionsService.getCollections().pipe(
-            switchMap((collections) => {
-                const match = collections.find((c) => c.id === this.collectionId());
-                this.collection.set(match ?? null);
-                if (!match) {
+        this.collectionsService
+            .getCollections()
+            .pipe(
+                switchMap((collections) => {
+                    const match = collections.find((c) => c.id === this.collectionId());
+                    this.collection.set(match ?? null);
+                    if (!match) {
+                        this.loading.set(false);
+                        return EMPTY;
+                    }
+                    return this.collectionsService.getDocuments(this.collectionId());
+                }),
+                catchError(() => {
                     this.loading.set(false);
+                    this.toast.error('No se pudo cargar la colección. Comprueba que el backend está en marcha.');
                     return EMPTY;
-                }
-                return this.collectionsService.getDocuments(this.collectionId());
-            }),
-            catchError(() => {
+                }),
+            )
+            .subscribe((docs) => {
+                this.documents.set(docs);
                 this.loading.set(false);
-                this.toast.error('No se pudo cargar la colección. Comprueba que el backend está en marcha.');
-                return EMPTY;
-            }),
-        ).subscribe((docs) => {
-            this.documents.set(docs);
-            this.loading.set(false);
-            this.pollProcessingDocs();
-        });
+                this.pollProcessingDocs();
+            });
     }
 
     getFormatIcon(format: string): LucideIconInput {

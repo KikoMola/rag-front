@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
 import { switchMap, catchError, of, EMPTY, filter, interval } from 'rxjs';
 import {
+    LucideCheck,
     LucideDynamicIcon,
     LucideScanText,
     LucideEye,
@@ -22,10 +23,6 @@ import {
     LucideDownload,
     LucideFileImage,
     LucideFileText,
-    LucideCalendar,
-    LucideAlertCircle,
-    LucideCheckCircle,
-    LucideClock,
     LucideX,
 } from '@lucide/angular';
 import {
@@ -39,7 +36,9 @@ import { NgpTooltipTrigger } from 'ng-primitives/tooltip';
 import { OcrService } from '../../core/services/ocr.service';
 import type { OcrDocumentListItem, OcrStatus } from '../../core/models/ocr-document.model';
 import { AppButton } from '../../shared/ui/button';
+import { EmptyState } from '../../shared/ui/empty-state';
 import { PageHeader } from '../../shared/ui/page-header';
+import { Status } from '../../shared/ui/status';
 import { ToastService } from '../../shared/ui/toast';
 
 const POLL_INTERVAL_MS = 3000;
@@ -56,7 +55,9 @@ const ACCEPTED_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '
         NgpDialogDescription,
         NgpTooltipTrigger,
         AppButton,
+        EmptyState,
         PageHeader,
+        Status,
     ],
     templateUrl: './ocr-list.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,16 +70,13 @@ const ACCEPTED_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '
 })
 export class OcrList implements OnInit {
     protected readonly LucideScanText = LucideScanText;
+    protected readonly LucideCheck = LucideCheck;
     protected readonly LucideEye = LucideEye;
     protected readonly LucideUpload = LucideUpload;
     protected readonly LucideTrash2 = LucideTrash2;
     protected readonly LucideLoader = LucideLoader;
     protected readonly LucideFileImage = LucideFileImage;
     protected readonly LucideFileText = LucideFileText;
-    protected readonly LucideCalendar = LucideCalendar;
-    protected readonly LucideAlertCircle = LucideAlertCircle;
-    protected readonly LucideCheckCircle = LucideCheckCircle;
-    protected readonly LucideClock = LucideClock;
     protected readonly LucideX = LucideX;
     protected readonly LucideDownload = LucideDownload;
 

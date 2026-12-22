@@ -8,7 +8,6 @@ import {
     LucideLoader,
     LucideTrash2,
     LucideUpload,
-    LucideVideo,
     LucideX,
 } from '@lucide/angular';
 import {
@@ -22,7 +21,9 @@ import { EMPTY, Subject, type Subscription, catchError, filter, interval, switch
 import type { TranscriptionListItem } from '../core/models/transcription.model';
 import { TranscriptionService } from '../core/services/transcription.service';
 import { AppButton } from '../shared/ui/button';
+import { EmptyState } from '../shared/ui/empty-state';
 import { PageHeader } from '../shared/ui/page-header';
+import { Status } from '../shared/ui/status';
 import { ToastService } from '../shared/ui/toast';
 
 const POLL_INTERVAL_MS = 3000;
@@ -54,7 +55,9 @@ const ACCEPTED_EXTENSIONS = [
         NgpDialogTitle,
         NgpDialogTrigger,
         AppButton,
+        EmptyState,
         PageHeader,
+        Status,
     ],
     templateUrl: './transcription.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,7 +75,6 @@ export class TranscriptionPage {
     protected readonly LucideLoader = LucideLoader;
     protected readonly LucideTrash2 = LucideTrash2;
     protected readonly LucideUpload = LucideUpload;
-    protected readonly LucideVideo = LucideVideo;
     protected readonly LucideX = LucideX;
     protected readonly accept = ACCEPTED_EXTENSIONS.join(',');
 
